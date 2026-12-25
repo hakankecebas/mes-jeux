@@ -23,8 +23,6 @@ body{overflow:hidden;overscroll-behavior:none}
 .chip .lm-stars{display:flex}
 .pause{background:var(--surface-container-high)}
 .bars{display:grid;grid-template-columns:auto 64px;gap:var(--space-1) var(--space-2);align-items:center}
-.bar{height:8px;border-radius:var(--radius-full);background:var(--surface-container-highest);overflow:hidden}
-.bar i{display:block;height:100%;background:var(--primary)}
 #goal{margin-top:var(--space-2);padding:var(--space-2) var(--space-4);max-width:420px}
 #goal b{font-weight:600;font-variant-numeric:tabular-nums}
 #toast{position:absolute;left:50%;top:42%;transform:translateX(-50%);max-width:80%;text-align:center;opacity:0;transition:opacity var(--duration-overlay)}
@@ -36,7 +34,6 @@ body{overflow:hidden;overscroll-behavior:none}
 .pads .big{height:80px;min-width:88px}
 .pads .on::after{opacity:var(--opacity-pressed)}
 .speed{text-align:right;justify-self:end;grid-column:1/3}
-.lm-dialog>*{flex-shrink:0}
 #map{width:min(100%,38dvh);align-self:center;aspect-ratio:1;border-radius:var(--radius-md);display:block}
 .legend{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2)}
 .legend span{display:flex;gap:var(--space-2);align-items:center}
@@ -779,10 +776,9 @@ function render(dt){
 
 /* ---------- Mini-carte ---------- */
 const MO=60,MW=W+2*MO,mapC=document.createElement('canvas');
-const tok=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 let C={};
 function paintMap(){
-  C={};for(const n of ['surface-container','surface-container-high','surface-container-highest','outline','outline-variant','primary','on-surface','light-red','light-yellow','light-blue','light-violet','light-green','on-light','tertiary-container','primary-container'])C[n]=tok('--'+n);
+  C={};for(const n of ['surface-container','surface-container-high','surface-container-highest','outline','outline-variant','primary','on-surface','light-red','light-yellow','light-blue','light-violet','light-green','on-light','tertiary-container','primary-container'])C[n]=L.color(n);
   mapC.width=mapC.height=MW;const g=mapC.getContext('2d');g.translate(MW,MW);g.scale(-1,-1);g.translate(MO,MO);
   g.fillStyle=C['primary-container'];g.fillRect(-MO,-MO,MW,MW);g.fillStyle=C['tertiary-container'];g.fillRect(-H-SAND,-H-SAND,W+2*(H+SAND),W+2*(H+SAND));g.fillStyle=C.outline;g.fillRect(-H,-H,W+2*H,W+2*H);
   for(const r of mapRects)if(r.k){g.fillStyle=r.k==='parc'?C['light-green']:C['surface-container-high'];g.fillRect(r.x,r.z,48,48)}
@@ -853,7 +849,7 @@ function pads(){
 function hud(){
   pads();const s=stars(),c=pl.car,k=s+(unseen>6?'b'+floor(time*3)%2:'');$('cash').textContent=eur(D.cash);
   if(k!==starKey){starKey=k;$('stars').innerHTML=`<span class="lm-stars" role="img" aria-label="Recherché : ${s} sur 5">${[1,2,3,4,5].map(i=>L.icon(i<=s&&!(k.endsWith('b1')&&i===s)?'star':'starOutline',20)).join('')}</span>`}
-  const v=c?max(0,Math.round(c.hp)):-1,b=Math.round(max(0,pl.hp))+'|'+v;if(b!==barKey){barKey=b;$('bars').innerHTML=`Santé<div class="bar"><i style="width:${max(0,pl.hp)}%"></i></div>${c?`Voiture<div class="bar"><i style="width:${v}%"></i></div>`:''}`}
+  const v=c?max(0,Math.round(c.hp)):-1,b=Math.round(max(0,pl.hp))+'|'+v;if(b!==barKey){barKey=b;$('bars').innerHTML=`Santé<div class="sh-bar"><i style="width:${max(0,pl.hp)}%"></i></div>${c?`Voiture<div class="sh-bar"><i style="width:${v}%"></i></div>`:''}`}
   if(c&&$('speed'))$('speed').textContent=Math.round(abs(c.f||0)*3.6)+' km/h';
   let g='';if(bust>.05)g=`<span>La police t’attrape. Bouge</span><b>${Math.round(bust*100)} %</b>`;
   else if(M){const q=M.def.st[M.i];if(q)g=`<span>${q.mine&&pl.car!==M.car?'Remonte dans la voiture':q.msg}${q.t==='race'?` : ${M.k+1} sur ${q.pts.length}`:''}</span>${q.time?`<b>${Math.ceil(M.left)} s</b>`:q.t==='hold'?`<b>${Math.ceil(q.s-M.hold)} s</b>`:''}`}
@@ -864,11 +860,11 @@ const btn=(a,t,c='')=>`<button class="lm-btn lm-btn--48 ${c}" data-act="${a}">${
 const box=(t,b,sheet)=>`<div class="sh-scrim ${sheet?'sh-scrim--sheet':''} lm-scrim"><div class="lm-dialog" role="dialog" aria-modal="true" aria-labelledby="dt"><h2 id="dt">${t}</h2>${b}</div></div>`;
 const LG=(k,t)=>`<span class="body-small"><svg viewBox="0 0 16 16" aria-hidden="true">${{m:'<path d="M8 1L15 14H1z" fill="var(--light-yellow)"/>',b:'<circle cx="8" cy="8" r="7" fill="var(--light-red)"/>',g:'<rect x="1" y="1" width="14" height="14" fill="var(--light-blue)"/>',p:'<path d="M8 1L15 8L8 15L1 8z" fill="var(--light-violet)"/>',c:'<path d="M8 1L15 8L8 15L1 8z" fill="var(--light-green)"/>'}[k]}</svg>${t}</span>`;
 const DL={
-  menu:()=>`<div class="sh-scrim sh-scrim--sheet"><div class="lm-dialog" role="dialog" aria-labelledby="dt"><h2 id="dt">Filouville</h2><p>Vole des voitures, sème la police et prépare le grand coup.</p>${D.m||D.cash?`<p class="body-small">${min(D.m,MS.length)} mission${D.m>1?'s':''} sur ${MS.length} · ${eur(D.cash)} · ${D.packs.length} colis sur 20</p>`:''}<button class="lm-btn ${F}" data-act="play">${D.m||D.cash?'Continuer':'Jouer'}</button><div class="sh-row">${btn('help','Aide',TN)}${btn('settings','Réglages',TN)}</div>${btn('games','Tous les jeux')}</div></div>`,
+  menu:()=>`<div class="sh-scrim sh-scrim--sheet"><div class="lm-dialog" role="dialog" aria-labelledby="dt"><h2 id="dt">Filouville</h2><p>Vole des voitures, sème la police et prépare le grand coup.</p>${D.m||D.cash?`<p class="body-small">${min(D.m,MS.length)} mission${D.m>1?'s':''} sur ${MS.length} · ${eur(D.cash)} · ${D.packs.length} colis sur 20</p>`:''}<button class="lm-btn ${F}" data-act="play">${D.m||D.cash?'Continuer':'Jouer'}</button><div class="sh-row">${btn('help','Aide',TN)}${btn('settings','Réglages',TN)}</div>${L.btn('Tous les jeux','48','data-lm="home"')}</div></div>`,
   help:()=>box('Comment jouer','<p>À pied : le rond à gauche pour marcher. Glisse sur l’écran pour regarder autour.</p><p>Approche d’une voiture et touche Monter. Le rond sert alors à tourner.</p><p>Dérape t’aide dans les virages serrés. Avec un taxi, tu peux prendre des clients.</p><p>Les étoiles montrent si la police te cherche. Cache-toi, ou va au garage pour changer de couleur.</p>'+btn('back','Compris',F)),
   settings:()=>box('Réglages',L.themePicker()+btn('son','Son : '+(D.son?'activé':'coupé'),TN)+btn('radio','Radio : '+RADIO[D.radio],TN)+(navigator.vibrate?btn('vib','Vibrations : '+(D.vib?'activées':'coupées'),TN):'')+(D.m||D.cash?btn('reset','Tout recommencer'):'')+btn('back','Fermer'),1),
   reset:()=>box('Tout recommencer ?','<p>Tu perds ton argent, tes missions et tes colis.</p>'+btn('wipe','Effacer',F)+btn('settings','Annuler')),
-  pause:()=>box('Pause',`<canvas id="map" role="img" aria-label="Carte de la ville"></canvas><div class="legend">${LG('m','Mission')}${LG('b','Objectif')}${LG('g','Garage')}${LG('p','Police')}${LG('c','Colis')}</div>${btn('close','Reprendre',F)}<div class="sh-row">${btn('settings','Réglages',TN)}${btn('help','Aide',TN)}</div>${M?btn('quit',M.taxi?'Finir le service':'Abandonner'):''}${btn('home','Accueil')}${btn('games','Tous les jeux')}`),
+  pause:()=>box('Pause',`<canvas id="map" role="img" aria-label="Carte de la ville"></canvas><div class="legend">${LG('m','Mission')}${LG('b','Objectif')}${LG('g','Garage')}${LG('p','Police')}${LG('c','Colis')}</div>${btn('close','Reprendre',F)}<div class="sh-row">${btn('settings','Réglages',TN)}${btn('help','Aide',TN)}</div>${M?btn('quit',M.taxi?'Finir le service':'Abandonner'):''}${btn('home','Accueil')}${L.btn('Tous les jeux','48','data-lm="home"')}`),
   mission:()=>{const m=MS[D.m];return box(m.n,`<p class="body-small">${m.who} · ${eur(m.pay)}</p><p>${m.txt}</p>${btn('accept','C’est parti',F)}${btn('close','Plus tard')}`,1)},
   gagne:m=>box('Mission réussie !',`<p style="text-align:center">${m.n} : +${eur(m.pay)}</p>${btn('close','Continuer',F)}`),
   fin:m=>box('Le grand coup !',`<p>Tu as réussi toutes les missions. Gégé prend sa retraite, Rosalie ouvre dix pizzerias et Nina a un tube. La ville est à toi.</p><p style="text-align:center">+${eur(m.pay)}</p>${btn('close','Continuer',F)}`),
@@ -884,10 +880,9 @@ function show(d,a){
 }
 function begin(){mode='play';if(D.car&&VT[D.car.t]&&!cars.some(c=>c.own)){const c=newCar(D.car.t,PL.planque.x-6,PL.planque.z,PI/2,{k:D.car.k});c.own=true;c.keep=true}respawn(PL.planque);show(null);if(!D.m&&!D.cash)toast('Trouve une voiture')}
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-theme-pick]');if(t){L.setTheme(t.dataset.themePick);paintMap();return show('settings')}
+  const t=e.target.closest('[data-theme-pick]');if(t){L.setTheme(t.dataset.themePick);return show('settings')}
   const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;snd.init();
   if(a==='play')begin();else if(a==='help'||a==='settings'||a==='reset')show(a);else if(a==='back')show(backTo||(mode==='menu'?'menu':'pause'));else if(a==='close')show(null);
-  else if(a==='games'){save();location.href='./'}
   else if(a==='home'){save();freeM();M=null;target=null;heat=0;if(pl.car){pl.car.gas=0;pl.car=null}mode='menu';show('menu')}
   else if(a==='son'){D.son=!D.son;save();snd.stop();show('settings')}else if(a==='radio'){D.radio=(D.radio+1)%RADIO.length;save();show('settings')}else if(a==='vib'){D.vib=!D.vib;save();buzz(12);show('settings')}
   else if(a==='wipe'){Object.assign(D,{cash:0,m:0,packs:[],hour:9,car:null,best:0});save();freeM();M=null;heat=0;pl.car=null;cars=cars.filter(c=>!c.own);mode='menu';show('menu')}
@@ -921,7 +916,6 @@ function keyInp(){if(sid!=null)return;const k=q=>q.some(x=>keys.has(x)),x=(k(['A
 addEventListener('keydown',e=>{if(e.code==='Escape'){if(dlg==='pause'||dlg==='garage'||dlg==='mission')show(null);else pause();return}if(dlg||mode!=='play'||!/^(Arrow|Key[WASDEFR]|Space)/.test(e.code))return;e.preventDefault();snd.init();if(!e.repeat){if(e.code==='KeyE'||e.code==='KeyF')act('car');else if(e.code==='Space'&&!pl.car)act('punch');else if(e.code==='KeyR'){D.radio=(D.radio+1)%RADIO.length;toast('Radio : '+RADIO[D.radio])}}keys.add(e.code);keyInp()});
 addEventListener('keyup',e=>{if(keys.delete(e.code))keyInp()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});addEventListener('pagehide',save);addEventListener('blur',()=>{keys.clear();resetInp()});
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>setTimeout(paintMap));
 
 /* ---------- Boucle ---------- */
 let last=0,mt=0;
@@ -935,8 +929,8 @@ function loop(t){
   if(!window.__pause)tick(dt);requestAnimationFrame(loop);
 }
 window.__filou={D,pl,cam,inp,tick,PL,MS,VT,act,enter,crime,startM,newCar,ground,get cars(){return cars},get peds(){return peds},get M(){return M},get target(){return target},get heat(){return heat},set heat(v){heat=v},get mode(){return mode},get dlg(){return dlg},stars,sim,route,blocked,chase};
-if(!gl){over.innerHTML=box('Affichage impossible','<p>Ce navigateur ne gère pas la 3D (WebGL 2). Mets-le à jour puis réessaie.</p>'+btn('games','Tous les jeux',F))}
-else{paintMap();pl.x=W/2;pl.z=W/2;for(let i=0;i<30;i++)population();show('menu');cv.addEventListener('webglcontextlost',e=>{e.preventDefault();save();setTimeout(()=>location.reload(),500)});requestAnimationFrame(loop)}
+if(!gl){over.innerHTML=box('Affichage impossible','<p>Ce navigateur ne gère pas la 3D (WebGL 2). Mets-le à jour puis réessaie.</p>'+L.btn('Tous les jeux','filled','data-lm="home"'))}
+else{paintMap();L.opt.onTheme=paintMap;pl.x=W/2;pl.z=W/2;for(let i=0;i<30;i++)population();show('menu');cv.addEventListener('webglcontextlost',e=>{e.preventDefault();save();setTimeout(()=>location.reload(),500)});requestAnimationFrame(loop)}
 }
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>

@@ -1,45 +1,29 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="sh-lock">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Ballons">
-<meta name="theme-color" content="#bfe7ff">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="">
 <title>Ballons des couleurs</title>
-<meta name="claude:search" content="Jeu tout simple pour les tout-petits, dès 2 ou 3 ans : des ballons de couleur montent dans le ciel, l'enfant les touche pour les faire éclater en confettis et une voix dit la couleur en français. Pas de texte, pas de défaite, de grosses cibles et un arc-en-ciel tous les dix ballons. Jeu d'éveil pour apprendre les couleurs."><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:#bfe7ff;font:18px/1.4 'Baloo 2',system-ui,sans-serif;color:#1d3557;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ballons">
+<link rel="stylesheet" href="lumen/tokens.css"><link rel="stylesheet" href="lumen/bundle.css"><link rel="stylesheet" href="lumen/shell.css">
+<script src="lumen/lumen.js"></script>
+
 </head>
 <body>
-<canvas id="cv" aria-label="Ciel avec des ballons à toucher"></canvas>
-<style>
-.ov{position:fixed;inset:0;display:grid;place-items:center;align-content:center;gap:18px;padding:24px;text-align:center}
-.ov[hidden]{display:none}
-.ov h1{margin:0;font-size:clamp(34px,10vw,52px);line-height:1.05;font-weight:800;color:#1d3557}
-.ov p{margin:0;color:#3f5d7d;max-width:30ch}
-.big{width:min(46vw,200px);aspect-ratio:1;border-radius:50%;border:0;background:#ff4d6d;box-shadow:0 10px 0 #c92f4c;cursor:pointer;display:grid;place-items:center;animation:pulse 1.6s ease-in-out infinite}
-.big svg{width:46%;margin-left:8%}
-.big:active{transform:translateY(6px);box-shadow:0 4px 0 #c92f4c}
-@keyframes pulse{50%{scale:1.06}}
-.snd{position:fixed;top:calc(12px + env(safe-area-inset-top));right:14px;width:48px;height:48px;border-radius:50%;border:0;background:rgb(255 255 255/.7);cursor:pointer;display:grid;place-items:center}
-.snd svg{width:24px}
-.big:focus-visible,.snd:focus-visible{outline:4px solid #1d3557;outline-offset:4px}
-</style>
-<div class="ov" id="start"><h1>Ballons des couleurs</h1><button class="big" id="go" aria-label="Jouer"><svg viewBox="0 0 40 46" aria-hidden="true"><path d="M4 4l34 19L4 42z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></svg></button><button class="mj-ic" style="width:auto;padding:0 20px;border-radius:99px;background:#fff;color:#1d3557;font:700 17px 'Baloo 2',sans-serif;height:48px" onclick="mjHome(this)">Tous les jeux</button><p>Pour les parents : montez le son. L'enfant touche les ballons, une voix dit leur couleur.</p></div>
-<button class="snd mj-ic" style="right:auto;left:14px" aria-label="Tous les jeux (toucher deux fois)" onclick="mjHome(this,true)" id="mjh"><svg viewBox="0 0 24 24" width="24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="#1d3557"/></svg></button><button class="snd" id="snd" aria-label="Couper le son" hidden></button>
+<canvas class="sh-canvas" id="cv" aria-label="Ciel avec des ballons à toucher"></canvas>
+<div class="sh-hud" id="bar" hidden></div>
+<div class="sh-over" id="start"></div>
+<template id="art"><svg viewBox="0 0 140 120" aria-hidden="true"><g fill="none" stroke="var(--on-surface-variant)" stroke-width="3"><path d="M40 70q4 20-4 44M72 60q-4 24 2 54M104 68q6 22-2 46"/></g><ellipse cx="40" cy="42" rx="24" ry="29" fill="var(--light-blue)"/><ellipse cx="104" cy="40" rx="24" ry="29" fill="var(--light-yellow)"/><ellipse cx="72" cy="32" rx="26" ry="31" fill="var(--light-red)"/></svg></template>
 <script>
 {
+const L=window.Lumen;
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
-const COLS=[['rouge','#ff4d4d'],['bleu','#3d8bff'],['jaune','#ffd23d'],['vert','#3dcc6b'],['orange','#ff9a3d'],['violet','#a46bff'],['rose','#ff7ac4']];
+const NAMES=[['rouge','red'],['bleu','blue'],['jaune','yellow'],['vert','green'],['orange','orange'],['violet','violet']];
+let COLS=[],T={};
+function theme(){COLS=NAMES.map(([n,c])=>[n,L.color('light-'+c)]);const d=document.documentElement.dataset.theme==='dark';T={sky:L.color('primary-container'),cloud:L.color(d?'secondary-container':'surface'),sun:L.color('tertiary'),grass:L.color('secondary-container'),hill:L.color('tertiary-container'),ink:L.color('on-light-yellow'),line:L.color('on-surface-variant'),white:L.color('on-light')}}
+theme();L.opt.onTheme=theme;
 const PRAISE=['Bravo !','Super !','Génial !','Youpi !'];
 let w=0,h=0,dpr=1,balloons=[],parts=[],clouds=[],last=0,pops=0,rainbow=0,sound=true,actx=null,voice=null,running=false,lastCol=-1;
 try{sound=localStorage.getItem('ballons-son')!=='0'}catch(e){}
@@ -66,74 +50,71 @@ function spawn(){
   let x=rand(r,w-r);for(let k=0;k<8&&balloons.some(o=>Math.abs(o.x-x)<r*1.9&&o.y>h-r*3);k++)x=rand(r,w-r);
   balloons.push({x,y:h+r*1.6,r,c,v:rand(60,150)*(h/700),ph:rand(0,6),wob:rand(10,22)});
 }
-function burst(x,y,col,n=18){for(let i=0;i<n;i++){const a=rand(0,Math.PI*2),s=rand(120,420);parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-80,l:rand(.7,1.2),c:Math.random()<.3?'#fff':col,sz:rand(5,10),rot:rand(0,6),vr:rand(-8,8),star:Math.random()<.35})}}
+function burst(x,y,col,n=18){for(let i=0;i<n;i++){const a=rand(0,Math.PI*2),s=rand(120,420);parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-80,l:rand(.7,1.2),c:Math.random()<.3?T.white:col,sz:rand(5,10),rot:rand(0,6),vr:rand(-8,8),star:Math.random()<.35})}}
 
 function tap(x,y){
-  if(!running)return;
+  if(!running||L.busy)return;
   for(let i=balloons.length-1;i>=0;i--){const b=balloons[i];const dx=x-b.x,dy=(y-b.y)*0.9;
     if(dx*dx+dy*dy<(b.r*1.25)**2){balloons.splice(i,1);burst(b.x,b.y,COLS[b.c][1]);popSnd();pops++;
-      if(pops%10===0){rainbow=1;tune();setTimeout(()=>say(PRAISE[Math.floor(Math.random()*PRAISE.length)]),250);for(let k=0;k<5;k++)setTimeout(()=>burst(rand(.15,.85)*w,rand(.2,.6)*h,COLS[Math.floor(Math.random()*7)][1],22),k*140)}
+      if(pops%10===0){rainbow=1;tune();setTimeout(()=>say(PRAISE[Math.floor(Math.random()*PRAISE.length)]),250);for(let k=0;k<5;k++)setTimeout(()=>burst(rand(.15,.85)*w,rand(.2,.6)*h,COLS[Math.floor(Math.random()*COLS.length)][1],22),k*140)}
       else setTimeout(()=>say(COLS[b.c][0]),120);
       return}}
-  burst(x,y,'#ffffff',6);twinkle();
+  burst(x,y,T.white,6);twinkle();
 }
-addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();tap(e.clientX,e.clientY)},{passive:false});
-addEventListener('touchstart',e=>{if(!e.target.closest('button'))e.preventDefault()},{passive:false});
-addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+addEventListener('pointerdown',e=>{if(!running||e.target.closest('button,.sh-scrim'))return;e.preventDefault();tap(e.clientX,e.clientY)},{passive:false});
+addEventListener('touchstart',e=>{if(running&&!e.target.closest('button,.sh-scrim'))e.preventDefault()},{passive:false});
+addEventListener('touchmove',e=>{if(running&&!e.target.closest('.sh-scrim'))e.preventDefault()},{passive:false});
 addEventListener('gesturestart',e=>e.preventDefault());
 
-function cloud(x,y,s){ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.ellipse(x,y,70*s,26*s,0,0,7);ctx.ellipse(x-30*s,y-12*s,32*s,26*s,0,0,7);ctx.ellipse(x+22*s,y-18*s,40*s,32*s,0,0,7);ctx.fill()}
+function cloud(x,y,s){ctx.fillStyle=T.cloud;ctx.beginPath();ctx.ellipse(x,y,70*s,26*s,0,0,7);ctx.ellipse(x-30*s,y-12*s,32*s,26*s,0,0,7);ctx.ellipse(x+22*s,y-18*s,40*s,32*s,0,0,7);ctx.fill()}
 function balloon(b,t){
   const x=b.x+Math.sin(t*1.3+b.ph)*b.wob,y=b.y,r=b.r,col=COLS[b.c][1];
-  ctx.strokeStyle='rgba(29,53,87,.45)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y+r*1.18);
+  ctx.strokeStyle=T.line;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y+r*1.18);
   for(let k=1;k<=6;k++)ctx.lineTo(x+Math.sin(t*3+k+b.ph)*5,y+r*1.18+k*r*.18);ctx.stroke();
   ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x-r*.12,y+r*1.2);ctx.lineTo(x+r*.12,y+r*1.2);ctx.lineTo(x,y+r*1.06);ctx.fill();
   ctx.beginPath();ctx.ellipse(x,y,r*.92,r*1.1,0,0,7);ctx.fill();
-  ctx.fillStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.ellipse(x-r*.35,y-r*.45,r*.16,r*.28,-.5,0,7);ctx.fill();
-  ctx.fillStyle='rgba(29,53,87,.7)';ctx.beginPath();ctx.arc(x-r*.28,y-r*.05,r*.08,0,7);ctx.arc(x+r*.28,y-r*.05,r*.08,0,7);ctx.fill();
-  ctx.strokeStyle='rgba(29,53,87,.7)';ctx.lineWidth=Math.max(2,r*.06);ctx.lineCap='round';ctx.beginPath();ctx.arc(x,y+r*.12,r*.22,.25,Math.PI-.25);ctx.stroke();
+  
+  ctx.fillStyle=T.ink;ctx.beginPath();ctx.arc(x-r*.28,y-r*.05,r*.08,0,7);ctx.arc(x+r*.28,y-r*.05,r*.08,0,7);ctx.fill();
+  ctx.strokeStyle=T.ink;ctx.lineWidth=Math.max(2,r*.06);ctx.lineCap='round';ctx.beginPath();ctx.arc(x,y+r*.12,r*.22,.25,Math.PI-.25);ctx.stroke();
   b.dx=x;
 }
 function star(x,y,s,rot){ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5,rr=i%2?s*.45:s;ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}ctx.closePath();ctx.fill();ctx.restore()}
 function drawRainbow(){
   if(rainbow<=0)return;
   const a=Math.min(1,rainbow*2),cx=w/2,cy=h*.92,R0=Math.min(w,h*1.2)*.48;
-  ['#ff4d4d','#ff9a3d','#ffd23d','#3dcc6b','#3d8bff','#a46bff'].forEach((c,i)=>{ctx.strokeStyle=c;ctx.globalAlpha=a;ctx.lineWidth=R0*.07;ctx.beginPath();ctx.arc(cx,cy,R0-i*R0*.07,Math.PI,Math.PI+Math.PI*Math.min(1,(1-rainbow)*3+.2));ctx.stroke()});
+  [0,4,2,3,1,5].map(i=>COLS[i][1]).forEach((c,i)=>{ctx.strokeStyle=c;ctx.globalAlpha=a;ctx.lineWidth=R0*.07;ctx.beginPath();ctx.arc(cx,cy,R0-i*R0*.07,Math.PI,Math.PI+Math.PI*Math.min(1,(1-rainbow)*3+.2));ctx.stroke()});
   ctx.globalAlpha=1;
 }
 let acc=0;
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000||0);last=now;const t=now/1000;
-  const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#8fd3ff');g.addColorStop(1,'#e3f6ff');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-  ctx.fillStyle='#ffe066';ctx.beginPath();ctx.arc(74,110,40,0,7);ctx.fill();
+ctx.fillStyle=T.sky;ctx.fillRect(0,0,w,h);
+  ctx.fillStyle=T.sun;ctx.beginPath();ctx.arc(64,132,36,0,7);ctx.fill();
   for(const c of clouds){c.x+=c.v*dt;if(c.x>w+120)c.x=-120;cloud(c.x,c.y,c.s)}
-  ctx.fillStyle='#7ed957';ctx.beginPath();ctx.ellipse(w*.25,h+h*.02,w*.55,h*.12,0,0,7);ctx.ellipse(w*.8,h+h*.03,w*.5,h*.1,0,0,7);ctx.fill();
+  ctx.fillStyle=T.hill;ctx.beginPath();ctx.ellipse(w*.25,h+h*.02,w*.55,h*.12,0,0,7);ctx.ellipse(w*.8,h+h*.03,w*.5,h*.1,0,0,7);ctx.fill();
   if(rainbow>0){rainbow-=dt/3.2;drawRainbow()}
-  if(running){
+  if(running&&!L.busy){
     acc+=dt;const max=Math.min(9,Math.max(6,Math.floor(w*h/50000)));
     if(acc>.4&&balloons.length<max){acc=0;spawn()}
     if(balloons.length===0)spawn();
   }
-  for(const b of balloons){b.y-=b.v*dt;balloon(b,t)}
+  for(const b of balloons){if(!L.busy)b.y-=b.v*dt;balloon(b,t)}
   balloons=balloons.filter(b=>b.y>-b.r*2.6);
   for(const p of parts){p.vy+=500*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt;p.rot+=p.vr*dt;ctx.globalAlpha=Math.max(0,Math.min(1,p.l*1.5));ctx.fillStyle=p.c;if(p.star)star(p.x,p.y,p.sz*1.3,p.rot);else{ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillRect(-p.sz/2,-p.sz/4,p.sz,p.sz/2);ctx.restore()}}
   ctx.globalAlpha=1;parts=parts.filter(p=>p.l>0);
   requestAnimationFrame(frame);
 }
-const snd=document.getElementById('snd');
-const ICON_ON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#1d3557"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#1d3557" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
-const ICON_OFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#1d3557"/><path d="M16 9l5 6M21 9l-5 6" stroke="#1d3557" stroke-width="2" stroke-linecap="round"/></svg>';
-function setSnd(){snd.innerHTML=sound?ICON_ON:ICON_OFF;snd.setAttribute('aria-label',sound?'Couper le son':'Remettre le son');try{localStorage.setItem('ballons-son',sound?'1':'0')}catch(e){}}
-snd.onclick=()=>{sound=!sound;if(!sound)try{speechSynthesis.cancel()}catch(e){}setSnd()};
+document.getElementById('bar').innerHTML=L.bar('','home2');
+document.getElementById('start').innerHTML=L.home({name:'Ballons',text:'Touche les ballons. Une voix dit leur couleur.',art:document.getElementById('art').innerHTML,buttons:L.btn('Jouer','filled','id="go"'),extra:'<p class="body-small sh-soft">Pour les parents : monte le son.</p>'});
+L.opt.items=[[()=>'Son : '+(sound?'activé':'coupé'),()=>{sound=!sound;if(!sound)try{speechSynthesis.cancel()}catch(e){}try{localStorage.setItem('ballons-son',sound?'1':'0')}catch(e){}}]];
 document.getElementById('go').onclick=()=>{
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}
   pickVoice();say('Touche les ballons !');
-  running=true;document.getElementById('start').hidden=true;snd.hidden=false;document.getElementById('mjh').hidden=false;setSnd();spawn();spawn();spawn();spawn();
+  running=true;document.getElementById('start').hidden=true;document.getElementById('bar').hidden=false;spawn();spawn();spawn();spawn();
 };
-window.claude?.hot?.snapshot?.(()=>({pops}));
 requestAnimationFrame(frame);
 }
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
-<script>window.mjHome=function(b,twice){if(twice&&!(b._t&&Date.now()-b._t<2500)){b._t=Date.now();b.classList.add("mj-arm");setTimeout(()=>b.classList.remove("mj-arm"),2500);return}location.href="./"}</script><style>.mj-arm{outline:4px solid #ff4d6d!important;outline-offset:2px}.mj-ic{width:52px;height:52px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;flex:none}</style><script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body>
 </html>
