@@ -1,5 +1,5 @@
-const C='mes-jeux-v8';
-const FILES=['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'undercover.html', 'insider.html', 'gribouille.html', 'ballons.html', 'pareil.html', 'memory.html', 'sudoku.html', 'taupe.html', 'takuzu.html', 'lumen/tokens.css', 'lumen/bundle.css', 'lumen/shell.css', 'lumen/lumen.js', 'lumen/fonts/Roboto.ttf'];
+const C='mes-jeux-v9';
+const FILES=['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'undercover.html', 'insider.html', 'gribouille.html', 'ballons.html', 'pareil.html', 'memory.html', 'sudoku.html', 'taupe.html', 'takuzu.html', 'filou.html', 'lumen/tokens.css', 'lumen/bundle.css', 'lumen/shell.css', 'lumen/lumen.js', 'lumen/fonts/Roboto.ttf'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
