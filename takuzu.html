@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="">
+<title>Takuzu</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Takuzu">
+<link rel="stylesheet" href="lumen/tokens.css"><link rel="stylesheet" href="lumen/bundle.css"><link rel="stylesheet" href="lumen/shell.css">
+<script src="lumen/lumen.js"></script>
+<style>
+.home{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-4);text-align:center}
+.home .sh-stack{width:100%;max-width:var(--size-dialog-max);margin-top:var(--space-3)}
+.logo{width:128px;height:128px;border-radius:var(--radius-full);background:var(--primary-container);display:grid;grid-template-columns:repeat(2,36px);gap:var(--space-1);place-content:center}
+.levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-3)}
+.pager{display:flex;align-items:center;justify-content:space-between}
+.fwd{transform:scaleX(-1)}
+.play{flex:1;display:grid;place-items:center;margin:0 -12px}
+.board{display:grid;width:min(100%,56dvh,560px);aspect-ratio:1}
+.cell{border:0;background:none;padding:2px;min-width:0;min-height:0;cursor:pointer;display:grid}
+.cell span{position:relative;display:grid;place-items:center;border-radius:22%;background:var(--surface-container)}
+.cell svg.sig{width:66%;height:66%}
+.cell.given span{background:var(--surface-container-highest)}
+.cell.given .lm-icon{position:absolute;right:3px;bottom:3px;color:var(--on-surface-variant)}
+.cell.bad span{background:var(--tertiary-container)}
+.cell.mark span{box-shadow:inset 0 0 0 3px var(--primary)}
+.cell:active span{background:color-mix(in srgb,var(--on-surface) 12%,var(--surface-container))}
+.cell:focus-visible{outline:none}.cell:focus-visible span{outline:3px solid var(--primary)}
+.won .cell span{background:color-mix(in srgb,var(--tertiary-container) 75%,var(--surface-container))}
+.won .cell .lm-icon{display:none}
+.msg{min-height:44px;display:grid;place-items:center;text-align:center}
+.acts{display:flex;justify-content:center;gap:var(--space-5)}
+.ex{display:flex;align-items:center;gap:var(--space-2)}
+.ex svg{width:28px;height:28px;flex:none}
+.center{text-align:center}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="over"></div>
+<script>
+{
+const L=window.Lumen,$=id=>document.getElementById(id),app=$('app'),over=$('over');
+const KEY='takuzu-v1',TOTAL=60,PAGE=20;
+const NAME={1:'rond',2:'carré'};
+const SIG={1:'<svg class="sig" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="var(--light-red)"/><circle cx="16" cy="16" r="6" fill="var(--on-light)"/></svg>',
+           2:'<svg class="sig" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--light-blue)"/><rect x="11" y="11" width="10" height="10" fill="var(--on-light)"/></svg>'};
+
+/* --- Logique : 0 = vide, 1 = rond, 2 = carré --- */
+const size=l=>l<=2?4:l<=24?6:8;
+const hard=l=>l>=10&&l%5===0;
+const LINES={},IDX={};
+for(const n of [4,6,8]){
+  const out=[];
+  (function rec(a){
+    const k=a.length;
+    if(k>2&&a[k-1]===a[k-2]&&a[k-2]===a[k-3])return;
+    if(a.filter(x=>x===1).length>n/2||a.filter(x=>x===2).length>n/2)return;
+    if(k===n){out.push(a);return}
+    rec([...a,1]);rec([...a,2]);
+  })([]);
+  LINES[n]=out;
+  IDX[n]=[];
+  for(let r=0;r<n;r++)IDX[n].push(Array.from({length:n},(_,c)=>r*n+c));
+  for(let c=0;c<n;c++)IDX[n].push(Array.from({length:n},(_,r)=>r*n+c));
+}
+function rng(seed){let a=seed*2654435761>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,r){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function simple(g,n){
+  for(let q=0;q<IDX[n].length;q++){
+    const ix=IDX[n][q];
+    for(let k=0;k+2<n;k++){
+      const t=[ix[k],ix[k+1],ix[k+2]],v=t.map(i=>g[i]),e=v.indexOf(0);
+      if(e<0||v.lastIndexOf(0)!==e)continue;
+      const [a,b]=v.filter(x=>x);
+      if(a===b)return {i:t[e],v:3-a,why:e===1?`Entre deux ${NAME[a]}s, il faut un ${NAME[3-a]}.`:`Deux ${NAME[a]}s se suivent : à côté, il faut un ${NAME[3-a]}.`};
+    }
+  }
+  for(let q=0;q<IDX[n].length;q++){
+    const ix=IDX[n][q];
+    for(const v of [1,2])if(ix.filter(i=>g[i]===v).length===n/2){
+      const i=ix.find(i=>!g[i]);
+      if(i!==undefined)return {i,v:3-v,why:`Cette ${q<n?'ligne':'colonne'} a déjà ses ${n/2} ${NAME[v]}s : le reste est en ${NAME[3-v]}s.`};
+    }
+  }
+  return null;
+}
+function deep(g,n){
+  for(let q=0;q<IDX[n].length;q++){
+    const ix=IDX[n][q];if(ix.every(i=>g[i]))continue;
+    const fit=LINES[n].filter(l=>l.every((v,k)=>!g[ix[k]]||g[ix[k]]===v));
+    if(!fit.length)return null;
+    for(let k=0;k<n;k++)if(!g[ix[k]]&&fit.every(l=>l[k]===fit[0][k]))
+      return {i:ix[k],v:fit[0][k],why:`Essaie toutes les façons de finir cette ${q<n?'ligne':'colonne'} : ici, c'est toujours un ${NAME[fit[0][k]]}.`};
+  }
+  return null;
+}
+function solvable(p,n,useDeep){const g=p.slice();for(;;){const s=simple(g,n)||(useDeep&&deep(g,n));if(!s)return g.every(x=>x);g[s.i]=s.v}}
+function solution(n,r){
+  for(;;){
+    const rows=[];
+    const fill=()=>{
+      if(rows.length===n)return true;
+      for(const l of shuffle(LINES[n].slice(),r)){
+        const k=rows.length;
+        if(rows.some(x=>x.every((v,c)=>v===l[c])))continue;
+        if(l.some((v,c)=>(k>1&&rows[k-1][c]===v&&rows[k-2][c]===v)||rows.filter(x=>x[c]===v).length>=n/2))continue;
+        rows.push(l);if(fill())return true;rows.pop();
+      }
+      return false;
+    };
+    if(fill())return rows.flat();
+  }
+}
+const cache={};
+function puzzle(l){
+  if(cache[l])return cache[l];
+  const n=size(l),r=rng(l+100),sol=solution(n,r),p=sol.slice();
+  const from=n===6?3:25,to=n===6?24:60,ease=hard(l)||n===4?0:Math.round((1-(l-from)/(to-from))*n);
+  const order=shuffle([...p.keys()],r),gone=[];
+  for(const i of order){const v=p[i];p[i]=0;if(solvable(p,n,hard(l)))gone.push(i);else p[i]=v}
+  for(const i of gone.slice(0,ease))p[i]=sol[i];
+  return cache[l]={n,p,sol};
+}
+function faults(g,n){
+  const bad=new Set();let why='';
+  IDX[n].forEach((ix,q)=>{
+    const w=q<n?'ligne':'colonne';
+    for(let k=0;k+2<n;k++){const a=g[ix[k]];if(a&&g[ix[k+1]]===a&&g[ix[k+2]]===a){[0,1,2].forEach(d=>bad.add(ix[k+d]));why=why||`Trois ${NAME[a]}s se suivent.`}}
+    for(const v of [1,2]){const c=ix.filter(i=>g[i]===v);if(c.length>n/2){c.forEach(i=>bad.add(i));why=why||`Trop de ${NAME[v]}s dans cette ${w} : ${n/2} au plus.`}}
+  });
+  return {bad,why};
+}
+
+/* --- État --- */
+let D={done:{},cur:null,seen:false,vib:true};
+try{Object.assign(D,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+let scr='home',page=0,G=null,dlg=null,dlgTimer=0;
+const open=()=>{let l=1;while(l<TOTAL&&D.done[l])l++;return l};
+const buzz=ms=>{if(D.vib&&navigator.vibrate)navigator.vibrate(ms)};
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function start(l,again){
+  clearTimeout(dlgTimer);
+  const z=puzzle(l),c=!again&&D.cur&&D.cur.l===l&&D.cur.g.length===z.p.length?D.cur:null;
+  G={l,n:z.n,p:z.p,sol:z.sol,g:c?c.g.slice():z.p.slice(),t:c?c.t:0,h:c?c.h:0,hist:[],mark:-1,msg:'',won:false};
+  keep();go('play');
+  if(!D.seen){D.seen=true;save();show('help')}
+}
+const keep=()=>{if(G&&!G.won){D.cur={l:G.l,g:G.g,t:G.t,h:G.h};save()}};
+function set(i,v){G.hist.push(G.g.slice());G.g[i]=v;G.mark=-1;G.msg='';after()}
+function after(){
+  const f=faults(G.g,G.n);
+  if(!f.bad.size&&G.g.every(x=>x))return win();
+  keep();draw();
+}
+function win(){
+  G.won=true;G.mark=-1;G.msg='';
+  G.stars=G.h===0?3:G.h<=2?2:1;
+  D.done[G.l]=Math.max(D.done[G.l]||0,G.stars);D.cur=null;save();buzz(80);draw();
+  dlgTimer=setTimeout(()=>{if(scr==='play'&&G.won)show('win')},700);
+}
+function hint(){
+  const {g,n,sol}=G;let s;
+  const w=g.findIndex((v,i)=>v&&v!==sol[i]);
+  if(w>=0)s={i:w,v:sol[w],why:`Cette case était à corriger : c'est un ${NAME[sol[w]]}.`};
+  else s=simple(g,n)||deep(g,n);
+  if(!s)return;
+  G.hist.push(g.slice());g[s.i]=s.v;G.h++;
+  if(g.every(x=>x)&&!faults(g,n).bad.size)return win();
+  G.mark=s.i;G.msg=s.why;keep();draw();
+}
+
+/* --- Écrans --- */
+const bar=(back,label,title,r='')=>`<header class="lm-topbar">${L.iconButton('back',label,back)}<h1>${title}</h1>${r}${L.iconButton('help','Comment jouer','help')}${L.iconButton('settings','Réglages','settings')}</header>`;
+const V={
+  home(){
+    const cur=D.cur?D.cur.l:open(),fresh=!D.cur&&!D.done[1];
+    return `${bar('menu','Tous les jeux','')}<main class="home"><div class="logo" aria-hidden="true">${SIG[1]}${SIG[2]}${SIG[2]}${SIG[1]}</div><h2 class="display">Takuzu</h2><p class="body-large sh-soft">Des ronds, des carrés et deux règles. Tout se trouve par logique.</p>
+    <div class="sh-stack"><button class="lm-btn lm-btn--filled" data-act="resume" data-l="${cur}">${fresh?'Jouer':`Niveau ${cur}`}</button><button class="lm-btn lm-btn--tonal" data-act="levels">Tous les niveaux</button><button class="lm-btn lm-btn--48" data-act="menu">Tous les jeux</button></div></main>`;
+  },
+  levels(){
+    const max=open(),n=Object.keys(D.done).length,st=Object.values(D.done).reduce((a,b)=>a+b,0),last=Math.ceil(TOTAL/PAGE)-1;
+    return `${bar('home','Accueil','Niveaux')}<p class="body-small sh-soft">${n} niveau${n>1?'x':''} sur ${TOTAL} · ${st} étoile${st>1?'s':''}</p>
+    <main class="levels">${Array.from({length:PAGE},(_,k)=>page*PAGE+k+1).map(l=>`<button class="lm-tile ${l===max&&!D.done[l]?'lm-tile--current':''}" data-act="play" data-l="${l}" ${l>max?'disabled':''} aria-label="Niveau ${l}${hard(l)?', difficile':''}${D.done[l]?`, ${D.done[l]} étoiles sur 3`:''}"><span>${l}</span>${hard(l)?'<small>Difficile</small>':''}${D.done[l]?L.stars(D.done[l],16):''}</button>`).join('')}</main>
+    <nav class="pager" aria-label="Pages"><button class="lm-ibtn" data-act="prev" aria-label="Page précédente" ${page?'':'disabled'}>${L.icon('back')}</button><span class="body-small sh-soft">${page*PAGE+1} à ${(page+1)*PAGE}</span><button class="lm-ibtn fwd" data-act="next" aria-label="Page suivante" ${page<last?'':'disabled'}>${L.icon('back')}</button></nav>`;
+  },
+  play(){
+    const f=faults(G.g,G.n),n=G.n,left=G.g.filter(x=>!x).length;
+    return `${bar('levels','Tous les niveaux',`Niveau ${G.l}`)}
+    <div class="sh-row"><div class="lm-stat"><small>Temps</small><b id="time">${fmt(G.t)}</b></div><div class="lm-stat"><small>Cases vides</small><b>${left}</b></div><div class="lm-stat"><small>Indices</small><b>${G.h}</b></div></div>
+    <main class="play"><div class="board ${G.won?'won':''}" style="grid-template-columns:repeat(${n},minmax(0,1fr));grid-template-rows:repeat(${n},minmax(0,1fr))">${G.g.map((v,i)=>{const gv=!!G.p[i];return `<button class="cell ${gv?'given':''} ${f.bad.has(i)?'bad':''} ${G.mark===i?'mark':''}" data-act="cell" data-i="${i}" aria-label="Ligne ${Math.floor(i/n)+1}, colonne ${i%n+1}, ${v?NAME[v]:'vide'}${gv?', donnée':''}"><span>${v?SIG[v]:''}${gv?L.icon('lock',10):''}</span></button>`}).join('')}</div></main>
+    <p class="msg body sh-soft" role="status">${G.msg||f.why||(hard(G.l)&&!G.hist.length?'Niveau difficile : regarde des lignes entières.':'')}</p>
+    <div class="acts"><button class="lm-ibtn lm-ibtn--56 lm-ibtn--tonal" data-act="undo" aria-label="Annuler" title="Annuler" ${G.hist.length&&!G.won?'':'disabled'}>${L.icon('undo')}</button><button class="lm-ibtn lm-ibtn--56 lm-ibtn--tonal" data-act="hint" aria-label="Indice" title="Indice" ${G.won?'disabled':''}>${L.icon('hint')}</button><button class="lm-ibtn lm-ibtn--56 lm-ibtn--tonal" data-act="restart" aria-label="Recommencer" title="Recommencer" ${G.won?'disabled':''}>${L.icon('restart')}</button></div>`;
+  }
+};
+const DL={
+  help:()=>`<div class="sh-scrim lm-scrim" data-act="close"><div class="lm-dialog" role="dialog" aria-modal="true" aria-labelledby="dt"><h2 id="dt">Comment jouer</h2><p>Touche une case vide pour poser un rond. Touche encore pour un carré.</p>
+    <p>Jamais trois pareils de suite, en ligne ou en colonne :</p><div class="ex">${SIG[1]}${SIG[1]}${SIG[2]}${SIG[1]}</div>
+    <p>Autant de ronds que de carrés dans chaque ligne et chaque colonne.</p><p>Les cases avec un cadenas sont données. Finis sans indice pour gagner 3 étoiles.</p><button class="lm-btn lm-btn--filled lm-btn--48" data-act="close">Compris</button></div></div>`,
+  settings:()=>`<div class="sh-scrim sh-scrim--sheet lm-scrim" data-act="close"><div class="lm-dialog" role="dialog" aria-modal="true" aria-labelledby="dt"><h2 id="dt">Réglages</h2>${L.themePicker()}${navigator.vibrate?`<button class="lm-btn lm-btn--tonal lm-btn--48" data-act="vib">Vibrations : ${D.vib?'activées':'coupées'}</button>`:''}<button class="lm-btn lm-btn--48" data-act="close">Fermer</button></div></div>`,
+  win:()=>`<div class="sh-scrim lm-scrim"><div class="lm-dialog center" role="dialog" aria-modal="true" aria-labelledby="dt">${L.stars(G.stars,48).replace('lm-stars"','lm-stars" style="justify-content:center"')}<h2 id="dt">Grille complète !</h2><p class="body-small">${G.stars} étoile${G.stars>1?'s':''} sur 3 · ${fmt(G.t)} · ${G.h} indice${G.h>1?'s':''}</p>${G.l<TOTAL?`<button class="lm-btn lm-btn--filled" data-act="play" data-l="${G.l+1}">Niveau suivant</button>`:'<button class="lm-btn lm-btn--filled" data-act="levels">Tous les niveaux</button>'}<button class="lm-btn lm-btn--tonal lm-btn--48" data-act="again">Rejouer</button><button class="lm-btn lm-btn--48" data-act="home">Accueil</button></div></div>`
+};
+function draw(){
+  const a=document.activeElement,i=a&&a.dataset?a.dataset.i:null,same=app.dataset.scr===scr;
+  app.innerHTML=`<div class="sh-screen" ${same?'style="animation:none"':''}>${V[scr]()}</div>`;app.dataset.scr=scr;
+  if(i!=null){const c=app.querySelector(`[data-i="${i}"]`);c&&c.focus({preventScroll:true})}
+}
+function go(s){scr=s;dlg=null;over.innerHTML='';draw();scrollTo(0,0)}
+function show(d){dlg=d;over.innerHTML=d?DL[d]():'';app.inert=!!d;const b=over.querySelector('button');b&&b.focus({preventScroll:true})}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-theme-pick]');if(t){L.setTheme(t.dataset.themePick);return show('settings')}
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+  if(b.classList.contains('sh-scrim')&&e.target!==b)return;
+  const a=b.dataset.act,l=+b.dataset.l;
+  if(a==='menu'){keep();location.href='./'}
+  else if(a==='close')show(null);
+  else if(a==='help'||a==='settings')show(a);
+  else if(a==='vib'){D.vib=!D.vib;save();buzz(12);show('settings')}
+  else if(a==='home'){keep();show(null);go('home')}
+  else if(a==='levels'){keep();page=Math.floor(((G&&scr==='play'?G.l:open())-1)/PAGE);show(null);go('levels')}
+  else if(a==='prev'||a==='next'){page+=a==='next'?1:-1;draw()}
+  else if(a==='resume'||a==='play'){show(null);start(l)}
+  else if(a==='again'){show(null);start(G.l,true)}
+  else if(G&&!G.won){
+    if(a==='cell'){const i=+b.dataset.i;if(G.p[i]){G.msg='Cette case est donnée.';G.mark=-1;draw()}else{buzz(12);set(i,(G.g[i]+1)%3)}}
+    else if(a==='undo'&&G.hist.length){buzz(12);G.g=G.hist.pop();G.mark=-1;G.msg='';keep();draw()}
+    else if(a==='hint'){buzz(12);hint()}
+    else if(a==='restart'){G.hist.push(G.g.slice());G.g=G.p.slice();G.mark=-1;G.msg='Grille vidée. Annuler la ramène.';keep();draw()}
+  }
+});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&dlg&&dlg!=='win')show(null)});
+setInterval(()=>{if(scr==='play'&&G&&!G.won&&!dlg&&!document.hidden){G.t++;const t=$('time');if(t)t.textContent=fmt(G.t)}},1000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&scr==='play')keep()});
+addEventListener('pagehide',()=>{if(scr==='play')keep()});
+window.__takuzu={puzzle,solvable,faults,hard,TOTAL};
+draw();
+}
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>

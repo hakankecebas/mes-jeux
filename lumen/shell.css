@@ -1,0 +1,23 @@
+/* Structure commune des pages web Lumen. Aucune couleur ici : uniquement les jetons de tokens.css. */
+html,body{height:100%}
+body{overflow-x:clip;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+button,a{touch-action:manipulation;-webkit-user-select:none;user-select:none;text-decoration:none}
+a:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+[hidden]{display:none!important}
+.sh-screen{min-height:100dvh;max-width:var(--size-content-max);margin:0 auto;display:flex;flex-direction:column;gap:var(--space-3);
+  padding:env(safe-area-inset-top) calc(var(--space-4) + env(safe-area-inset-right)) calc(var(--space-4) + env(safe-area-inset-bottom)) calc(var(--space-4) + env(safe-area-inset-left));
+  animation:sh-in var(--duration-screen)}
+.sh-screen .lm-topbar{margin:0 -12px;flex:none}
+.sh-soft{color:var(--on-surface-variant)}
+.sh-stack{display:flex;flex-direction:column;gap:var(--space-3)}
+.sh-row{display:flex;gap:var(--space-3)}
+.sh-scrim{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:var(--space-4);animation:sh-in var(--duration-overlay)}
+.sh-scrim .lm-dialog{width:100%;max-width:var(--size-dialog-max);max-height:90dvh;overflow:auto}
+.sh-scrim--sheet{place-items:end center;padding:0}
+.sh-scrim--sheet .lm-dialog{max-width:var(--size-content-max);border-radius:var(--radius-xl) var(--radius-xl) 0 0;padding-bottom:calc(var(--space-5) + env(safe-area-inset-bottom))}
+.sh-scrim--sheet h2{text-align:left;font-size:22px;line-height:28px}
+.sh-seg{display:flex;gap:var(--space-2)}
+.sh-seg .lm-btn{flex:1;padding:0}
+@keyframes sh-in{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
