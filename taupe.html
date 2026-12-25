@@ -43,7 +43,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px}
     <button class="mode" id="m1"><span class="ic" style="background:#8a5a3c"><svg viewBox="0 0 40 40" width="34"><path d="M8 34V20a12 12 0 0 1 24 0v14z" fill="#d8a77c"/><circle cx="16" cy="19" r="2.6" fill="#1f2d1f"/><circle cx="24" cy="19" r="2.6" fill="#1f2d1f"/><ellipse cx="20" cy="25" rx="3.5" ry="2.5" fill="#ff8fa3"/></svg></span><span><b>Les taupes</b><small>30 secondes, tape les taupes, pas les hérissons !</small></span></button>
     <button class="mode" id="m2"><span class="ic" style="background:#ffcf2e"><svg viewBox="0 0 40 40" width="30"><path d="M23 3L8 23h11l-3 14 16-21H21z" fill="#1f2d1f"/></svg></span><span><b>L'éclair</b><small>Touche dès que ça passe au vert. Quel est ton temps ?</small></span></button>
   </div>
-  <p class="rec" id="recs"></p>
+  <button class="mode" style="min-height:60px;justify-content:center;font-weight:700;font-size:19px" onclick="mjHome(this)">Tous les jeux</button><p class="rec" id="recs"></p>
 </section>
 <style>
 #mole{display:grid;grid-template-rows:auto 1fr auto;background:var(--grass)}
@@ -93,7 +93,7 @@ body.flash #mole{animation:fl .35s}
 .btn{display:block;width:100%;min-height:56px;margin-top:14px;border:0;border-radius:18px;background:var(--acc);color:#fff;font-weight:800;font-size:21px;box-shadow:0 5px 0 #c94a22}
 .btn.g{background:#eef3ee;color:var(--ink);box-shadow:0 5px 0 #cfd8cf}
 </style>
-<section id="over" class="scr" hidden><div class="card"><h2 id="oh">Temps écoulé !</h2><div class="big" id="ob">0</div><p id="op"></p><button class="btn" id="oa">Rejouer</button><button class="btn g" data-home>Menu</button></div></section>
+<section id="over" class="scr" hidden><div class="card"><h2 id="oh">Temps écoulé !</h2><div class="big" id="ob">0</div><p id="op"></p><button class="btn" id="oa">Rejouer</button><button class="btn g" data-home>Menu Tape-taupe</button><button class="btn g" onclick="mjHome(this)">Tous les jeux</button></div></section>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -188,6 +188,6 @@ window.claude?.hot?.snapshot?.(()=>({rec}));
 home();
 }
 </script>
-<a id="mj-back" href="./" aria-label="Revenir au menu des jeux">‹ Menu</a><style>#mj-back{position:fixed;left:calc(10px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));z-index:99999;min-height:40px;display:flex;align-items:center;padding:0 14px;border-radius:99px;background:rgb(0 0 0/.45);color:#fff;font:600 14px system-ui,sans-serif;text-decoration:none;-webkit-tap-highlight-color:transparent}</style><script>{const b=document.getElementById('mj-back');let t=0;b.addEventListener('click',e=>{if(Date.now()-t<2500)return;e.preventDefault();t=Date.now();b.textContent='Touche encore pour quitter';setTimeout(()=>{if(Date.now()-t>=2400)b.textContent='‹ Menu'},2500)})}</script><script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+<script>window.mjHome=function(b,twice){if(twice&&!(b._t&&Date.now()-b._t<2500)){b._t=Date.now();b.classList.add("mj-arm");setTimeout(()=>b.classList.remove("mj-arm"),2500);return}location.href="./"}</script><style>.mj-arm{outline:4px solid #ff4d6d!important;outline-offset:2px}.mj-ic{width:52px;height:52px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;flex:none}</style><script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body>
 </html>

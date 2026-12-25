@@ -195,7 +195,7 @@ function vSetup(){
   <section><h2>Temps pour trouver le mot</h2><div class="chips">${TIMES.map(t=>`<button class="chip${S.min===t?' on':''}" data-act="min" data-k="${t}" aria-pressed="${S.min===t}">${t} min</button>`).join('')}</div></section>
   <section><h2>Catégories</h2><div class="chips">${Object.keys(P).map(k=>{const on=S.cats.includes(k);return `<button class="chip${on?' on':''}" data-act="cat" data-k="${k}" aria-pressed="${on}">${P[k].n}</button>`}).join('')}</div>${w&&n>=4?`<p class="warn">${w}</p>`:''}</section>
   <button class="btn" data-act="start" ${w?'disabled':''}>${w&&n<4?w:'Lancer la partie'}</button>
-  <div class="row"><button class="btn ghost" data-act="rules">Règles</button>${S.players.some(p=>p.s)?'<button class="btn ghost" data-act="reset">Scores à zéro</button>':''}</div>`;
+  <div class="row"><button class="btn ghost" onclick="mjHome(this)">Tous les jeux</button><button class="btn ghost" data-act="rules">Règles</button>${S.players.some(p=>p.s)?'<button class="btn ghost" data-act="reset">Scores à zéro</button>':''}</div>`;
 }
 function hold(i){
   const x=S.r.roles[i],w=esc(S.r.word);
@@ -338,6 +338,6 @@ const h=window.claude?.hot;
 h&&h.ready?h.ready(start):start(h?.data??null);
 }
 </script>
-<a id="mj-back" href="./" aria-label="Revenir au menu des jeux">‹ Menu</a><style>#mj-back{position:fixed;left:calc(10px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));z-index:99999;min-height:40px;display:flex;align-items:center;padding:0 14px;border-radius:99px;background:rgb(0 0 0/.45);color:#fff;font:600 14px system-ui,sans-serif;text-decoration:none;-webkit-tap-highlight-color:transparent}</style><script>{const b=document.getElementById('mj-back');let t=0;b.addEventListener('click',e=>{if(Date.now()-t<2500)return;e.preventDefault();t=Date.now();b.textContent='Touche encore pour quitter';setTimeout(()=>{if(Date.now()-t>=2400)b.textContent='‹ Menu'},2500)})}</script><script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+<script>window.mjHome=function(b,twice){if(twice&&!(b._t&&Date.now()-b._t<2500)){b._t=Date.now();b.classList.add("mj-arm");setTimeout(()=>b.classList.remove("mj-arm"),2500);return}location.href="./"}</script><style>.mj-arm{outline:4px solid #ff4d6d!important;outline-offset:2px}.mj-ic{width:52px;height:52px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;flex:none}</style><script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body>
 </html>

@@ -64,11 +64,11 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:4px}
 canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}
 </style>
 <main id="game" aria-live="polite">
-  <div class="bar"><div class="stars" id="stars" aria-label="Progression"></div><span class="trophy" id="trophy" aria-label="Étoiles gagnées"></span><button class="ic" id="say" aria-label="Répéter la consigne"></button><button class="ic" id="snd" aria-label="Couper le son"></button></div>
+  <div class="bar"><button class="ic" aria-label="Tous les jeux (toucher deux fois)" onclick="mjHome(this,true)"><svg viewBox="0 0 24 24" width="24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="#1d3557"/></svg></button><div class="stars" id="stars" aria-label="Progression"></div><span class="trophy" id="trophy" aria-label="Étoiles gagnées"></span><button class="ic" id="say" aria-label="Répéter la consigne"></button><button class="ic" id="snd" aria-label="Couper le son"></button></div>
   <div class="target" id="target" role="img"></div>
   <div class="choices" id="choices"></div>
 </main>
-<div class="ov" id="start"><h1>Trouve le même</h1><div class="demo" id="demo"></div><button class="big" id="go" aria-label="Jouer"><svg viewBox="0 0 40 46" aria-hidden="true"><path d="M4 4l34 19L4 42z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></svg></button><p>Pour les parents : montez le son. Une voix explique, l'enfant touche la bonne forme. Ça devient un peu plus dur au fil des étoiles.</p></div>
+<div class="ov" id="start"><h1>Trouve le même</h1><div class="demo" id="demo"></div><button class="big" id="go" aria-label="Jouer"><svg viewBox="0 0 40 46" aria-hidden="true"><path d="M4 4l34 19L4 42z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></svg></button><button class="ic" style="width:auto;padding:0 20px;border-radius:99px;font-weight:700" onclick="mjHome(this)">Tous les jeux</button><p>Pour les parents : montez le son. Une voix explique, l'enfant touche la bonne forme. Ça devient un peu plus dur au fil des étoiles.</p></div>
 <div class="prize" id="prize" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z" fill="#ffc93c" stroke="#e0a100" stroke-width=".6"/><circle cx="10" cy="11.5" r=".9" fill="#1d3557"/><circle cx="14" cy="11.5" r=".9" fill="#1d3557"/><path d="M10.2 13.6q1.8 1.5 3.6 0" stroke="#1d3557" stroke-width=".7" fill="none" stroke-linecap="round"/></svg></div>
 <canvas id="fx"></canvas>
 <script>
@@ -182,6 +182,6 @@ $('go').onclick=()=>{
 window.claude?.hot?.snapshot?.(()=>({level,total}));
 }
 </script>
-<a id="mj-back" href="./" aria-label="Revenir au menu des jeux">‹ Menu</a><style>#mj-back{position:fixed;left:calc(10px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));z-index:99999;min-height:40px;display:flex;align-items:center;padding:0 14px;border-radius:99px;background:rgb(0 0 0/.45);color:#fff;font:600 14px system-ui,sans-serif;text-decoration:none;-webkit-tap-highlight-color:transparent}</style><script>{const b=document.getElementById('mj-back');let t=0;b.addEventListener('click',e=>{if(Date.now()-t<2500)return;e.preventDefault();t=Date.now();b.textContent='Touche encore pour quitter';setTimeout(()=>{if(Date.now()-t>=2400)b.textContent='‹ Menu'},2500)})}</script><script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+<script>window.mjHome=function(b,twice){if(twice&&!(b._t&&Date.now()-b._t<2500)){b._t=Date.now();b.classList.add("mj-arm");setTimeout(()=>b.classList.remove("mj-arm"),2500);return}location.href="./"}</script><style>.mj-arm{outline:4px solid #ff4d6d!important;outline-offset:2px}.mj-ic{width:52px;height:52px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;flex:none}</style><script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body>
 </html>

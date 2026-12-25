@@ -17,7 +17,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#7cc7f2;color:var(--ink);font:17px/1.4 'Baloo 2',system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+.mjg{background:#eef6fc;color:#173047;box-shadow:0 5px 0 #c9dbe8;margin-top:12px}</style>
 </head>
 <body>
 <canvas id="cv" aria-label="Zone de jeu"></canvas>
@@ -42,8 +42,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div class="ov" id="start"><div class="card"><svg viewBox="0 0 120 96" width="120" aria-hidden="true"><ellipse cx="60" cy="62" rx="40" ry="30" fill="#4cc36a"/><ellipse cx="60" cy="70" rx="26" ry="16" fill="#bff0a8"/><circle cx="40" cy="34" r="15" fill="#4cc36a"/><circle cx="80" cy="34" r="15" fill="#4cc36a"/><circle cx="40" cy="33" r="9" fill="#fff"/><circle cx="80" cy="33" r="9" fill="#fff"/><circle cx="42" cy="34" r="4.5" fill="#173047"/><circle cx="82" cy="34" r="4.5" fill="#173047"/><path d="M48 58q12 10 24 0" stroke="#173047" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="34" cy="56" r="5" fill="#ff9d86"/><circle cx="86" cy="56" r="5" fill="#ff9d86"/></svg>
 <h1>Gribouille saute</h1><p>Monte de nuage en nuage, aussi haut que possible.</p>
 <div class="hint"><i>◀ touche à gauche</i><i>touche à droite ▶</i></div>
-<button class="go" id="play">Jouer</button></div></div>
-<div class="ov" id="over" hidden><div class="card"><p>Tu es monté à</p><div class="sc" id="final">0</div><p id="rec"></p><button class="go" id="again">Rejouer</button></div></div>
+<button class="go" id="play">Jouer</button><button class="go mjg" onclick="mjHome(this)">Tous les jeux</button></div></div>
+<div class="ov" id="over" hidden><div class="card"><p>Tu es monté à</p><div class="sc" id="final">0</div><p id="rec"></p><button class="go" id="again">Rejouer</button><button class="go mjg" onclick="mjHome(this)">Tous les jeux</button></div></div>
 <div class="ov" id="paused" hidden><div class="card"><h1>Pause</h1><button class="go" id="resume">Reprendre</button></div></div>
 <script>
 {
@@ -216,6 +216,6 @@ window.claude?.hot?.snapshot?.(()=>({best}));
 resize();draw();
 }
 </script>
-<a id="mj-back" href="./" aria-label="Revenir au menu des jeux">‹ Menu</a><style>#mj-back{position:fixed;left:calc(10px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));z-index:99999;min-height:40px;display:flex;align-items:center;padding:0 14px;border-radius:99px;background:rgb(0 0 0/.45);color:#fff;font:600 14px system-ui,sans-serif;text-decoration:none;-webkit-tap-highlight-color:transparent}</style><script>{const b=document.getElementById('mj-back');let t=0;b.addEventListener('click',e=>{if(Date.now()-t<2500)return;e.preventDefault();t=Date.now();b.textContent='Touche encore pour quitter';setTimeout(()=>{if(Date.now()-t>=2400)b.textContent='‹ Menu'},2500)})}</script><script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+<script>window.mjHome=function(b,twice){if(twice&&!(b._t&&Date.now()-b._t<2500)){b._t=Date.now();b.classList.add("mj-arm");setTimeout(()=>b.classList.remove("mj-arm"),2500);return}location.href="./"}</script><style>.mj-arm{outline:4px solid #ff4d6d!important;outline-offset:2px}.mj-ic{width:52px;height:52px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;flex:none}</style><script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body>
 </html>

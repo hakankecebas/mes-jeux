@@ -34,8 +34,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .snd svg{width:24px}
 .big:focus-visible,.snd:focus-visible{outline:4px solid #1d3557;outline-offset:4px}
 </style>
-<div class="ov" id="start"><h1>Ballons des couleurs</h1><button class="big" id="go" aria-label="Jouer"><svg viewBox="0 0 40 46" aria-hidden="true"><path d="M4 4l34 19L4 42z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></svg></button><p>Pour les parents : montez le son. L'enfant touche les ballons, une voix dit leur couleur.</p></div>
-<button class="snd" id="snd" aria-label="Couper le son" hidden></button>
+<div class="ov" id="start"><h1>Ballons des couleurs</h1><button class="big" id="go" aria-label="Jouer"><svg viewBox="0 0 40 46" aria-hidden="true"><path d="M4 4l34 19L4 42z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></svg></button><button class="mj-ic" style="width:auto;padding:0 20px;border-radius:99px;background:#fff;color:#1d3557;font:700 17px 'Baloo 2',sans-serif;height:48px" onclick="mjHome(this)">Tous les jeux</button><p>Pour les parents : montez le son. L'enfant touche les ballons, une voix dit leur couleur.</p></div>
+<button class="snd mj-ic" style="right:auto;left:14px" aria-label="Tous les jeux (toucher deux fois)" onclick="mjHome(this,true)" id="mjh"><svg viewBox="0 0 24 24" width="24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="#1d3557"/></svg></button><button class="snd" id="snd" aria-label="Couper le son" hidden></button>
 <script>
 {
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
@@ -128,12 +128,12 @@ snd.onclick=()=>{sound=!sound;if(!sound)try{speechSynthesis.cancel()}catch(e){}s
 document.getElementById('go').onclick=()=>{
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}
   pickVoice();say('Touche les ballons !');
-  running=true;document.getElementById('start').hidden=true;snd.hidden=false;setSnd();spawn();spawn();spawn();spawn();
+  running=true;document.getElementById('start').hidden=true;snd.hidden=false;document.getElementById('mjh').hidden=false;setSnd();spawn();spawn();spawn();spawn();
 };
 window.claude?.hot?.snapshot?.(()=>({pops}));
 requestAnimationFrame(frame);
 }
 </script>
-<a id="mj-back" href="./" aria-label="Revenir au menu des jeux">‹ Menu</a><style>#mj-back{position:fixed;left:calc(10px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));z-index:99999;min-height:40px;display:flex;align-items:center;padding:0 14px;border-radius:99px;background:rgb(0 0 0/.45);color:#fff;font:600 14px system-ui,sans-serif;text-decoration:none;-webkit-tap-highlight-color:transparent}</style><script>{const b=document.getElementById('mj-back');let t=0;b.addEventListener('click',e=>{if(Date.now()-t<2500)return;e.preventDefault();t=Date.now();b.textContent='Touche encore pour quitter';setTimeout(()=>{if(Date.now()-t>=2400)b.textContent='‹ Menu'},2500)})}</script><script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+<script>window.mjHome=function(b,twice){if(twice&&!(b._t&&Date.now()-b._t<2500)){b._t=Date.now();b.classList.add("mj-arm");setTimeout(()=>b.classList.remove("mj-arm"),2500);return}location.href="./"}</script><style>.mj-arm{outline:4px solid #ff4d6d!important;outline-offset:2px}.mj-ic{width:52px;height:52px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;flex:none}</style><script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body>
 </html>
