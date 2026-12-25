@@ -1,5 +1,5 @@
-const C='mes-jeux-v5';
-const FILES=['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'undercover.html', 'insider.html', 'gribouille.html', 'ballons.html', 'pareil.html', 'memory.html', 'taupe.html'];
+const C='mes-jeux-v7';
+const FILES=['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'undercover.html', 'insider.html', 'gribouille.html', 'ballons.html', 'pareil.html', 'memory.html', 'sudoku.html', 'taupe.html'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
