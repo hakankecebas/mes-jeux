@@ -3,116 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Undercover">
-<meta name="theme-color" content="#24102a">
+<meta name="theme-color" content="">
 <title>Undercover</title>
-<meta name="claude:search" content="Jeu de soirée Undercover à jouer sur un seul téléphone qui passe de main en main. Chaque joueur découvre un mot secret ; les Undercovers ont un mot proche et Mr. White n'en a aucun. Tours d'indices, votes, révélations et scores, dans une ambiance de nuit violette avec un espion masqué. Proche de Spyfall, Loup-garou ou Qui est l'espion."><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Undercover">
+<link rel="stylesheet" href="lumen/tokens.css"><link rel="stylesheet" href="lumen/bundle.css"><link rel="stylesheet" href="lumen/shell.css">
+<script src="lumen/lumen.js"></script>
 <style>
-:root{color-scheme:dark;--bg:#24102a;--bg2:#321838;--card:#43234c;--line:#5e3a69;--ink:#fff4f6;--mut:#d6bcd8;--acc:#ff5a7a;--civ:#5fd8c2;--uc:#ff5a7a;--mw:#f2ede4;--dark:#140818}
-*{box-sizing:border-box;min-width:0}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-h1,h2,strong.d{font-family:Unbounded,Rubik,sans-serif;line-height:1.05;margin:0}
-button{font:inherit;color:inherit;cursor:pointer}
-button:disabled{opacity:.4;cursor:default}
-:focus-visible{outline:3px solid var(--civ);outline-offset:2px}
-#app{max-width:560px;margin:0 auto;padding:16px 18px 40px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.intro{align-items:center;gap:var(--space-4)}.intro .sh-logo{width:80px;height:80px}.intro .sh-logo svg{width:60px;height:60px}
+.num{min-width:32px;text-align:center}.gap{width:var(--space-3)}
 </style>
 </head>
 <body>
-<style>
-.hero{background:var(--bg2);border-radius:28px;padding:22px 20px 24px;text-align:center;margin-bottom:22px}
-.spy{width:min(62%,240px);display:block;margin:4px auto 10px}
-.hero h1{font-size:clamp(36px,11vw,52px);font-weight:800;letter-spacing:-.01em}
-.hero p{color:var(--mut);margin:10px auto 0;max-width:34ch}
-section{margin:0 0 24px}
-section h2,.dl h2{font-size:19px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:10px}
-.n{background:var(--card);border-radius:99px;padding:2px 10px;font:600 14px Rubik,sans-serif}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.row>*{flex:1 1 140px}
-input{font:16px Rubik,sans-serif;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--bg2);color:var(--ink);padding:0 14px;width:100%}
-input::placeholder{color:#a88aab}
-.btn{display:block;width:100%;min-height:54px;border:0;border-radius:16px;background:var(--acc);color:var(--dark);font-weight:600;font-size:17px;margin-top:10px;padding:0 16px}
-.btn.sm{width:auto;margin:0;flex:0 0 auto}
-.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
-.pl,.ord{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
-.pl li,.ord li{display:flex;align-items:center;gap:12px;background:var(--bg2);border-radius:14px;padding:6px 6px 6px 14px;min-height:52px}
-.dot{width:14px;height:14px;border-radius:50%;flex:none;background:hsl(var(--h) 80% 66%)}
-.nm{flex:1;font-weight:500;overflow-wrap:anywhere}
-.sc{color:var(--mut);font-size:14px}
-.x{width:44px;height:44px;border:0;background:transparent;font-size:26px;color:var(--mut);border-radius:12px}
-.roles{display:grid;gap:8px}
-.rr{display:flex;align-items:center;gap:12px;background:var(--bg2);border-radius:14px;padding:6px 6px 6px 14px;min-height:56px}
-.rr .lb{flex:1;font-weight:500}
-.rr b{min-width:2ch;text-align:center;font:600 20px Unbounded,sans-serif}
-.rr small{color:var(--mut);font-size:13px}
-.tag{width:10px;height:28px;border-radius:5px;flex:none}
-.civ .tag{background:var(--civ)}.uc .tag{background:var(--uc)}.mw .tag{background:var(--mw)}
-.st{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:22px}
-.warn{color:var(--acc);margin:10px 0 0;font-weight:500}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{min-height:44px;padding:0 16px;border-radius:99px;border:2px solid var(--line);background:transparent;font-weight:500}
-.chip.on{background:var(--ink);color:var(--dark);border-color:var(--ink)}
-.foot .row .btn{flex:1 1 160px}
-</style>
-<style>
-.top{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:14px;margin-bottom:18px;gap:10px}
-.q{border:2px solid var(--line);background:transparent;border-radius:99px;min-height:40px;padding:0 14px;font-size:14px}
-.big{font-size:clamp(24px,7vw,32px);font-weight:600;margin-bottom:10px}
-.big em{font-style:normal;color:var(--acc)}
-.mut{color:var(--mut);margin:0 0 16px}
-.hold{position:relative;height:min(46vh,320px);border-radius:28px;background:var(--card);border:2px dashed var(--line);display:grid;place-items:center;text-align:center;padding:20px;margin:18px 0 6px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;cursor:pointer;transition:background .15s}
-.hold .f{display:grid;gap:12px;justify-items:center;color:var(--mut);font-weight:500}
-.hold .f svg{width:72px}
-.hold .b{display:none;gap:8px;justify-items:center}
-.hold.on{background:var(--ink);color:var(--dark);border-style:solid;border-color:var(--ink)}
-.hold.on .f{display:none}.hold.on .b{display:grid}
-.hold strong{font:800 clamp(28px,9vw,46px)/1.05 Unbounded,sans-serif;overflow-wrap:anywhere}
-.hold small{font-size:15px;opacity:.75}
-.ord li{padding-right:6px}
-.first{background:var(--acc);color:var(--dark);font-size:13px;font-weight:600;border-radius:99px;padding:3px 10px}
-.peek{border:0;background:transparent;color:var(--mut);font-size:13px;min-height:44px;padding:0 8px;text-decoration:underline}
-.gone{color:var(--mut);font-size:14px;margin:4px 0 12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:8px 0 6px}
-.pb{min-height:72px;border-radius:18px;border:2px solid var(--line);background:var(--bg2);display:flex;align-items:center;gap:10px;padding:0 14px;font-weight:600;font-size:17px;text-align:left;overflow-wrap:anywhere}
-.rev{border-radius:28px;padding:34px 20px;text-align:center;margin:6px 0 18px;color:var(--dark)}
-.rev.civ{background:var(--civ)}.rev.uc{background:var(--uc)}.rev.mw{background:var(--mw)}
-.rev small{display:block;font-size:17px;font-weight:500}
-.rev strong{display:block;font:800 clamp(34px,11vw,52px)/1.05 Unbounded,sans-serif;margin-top:8px}
-label{display:block;font-weight:500;margin-bottom:10px}
-.res{font-size:18px;font-weight:500;margin:0 0 4px}
-</style>
-<style>
-.win{border-radius:28px;padding:28px 20px;text-align:center;color:var(--dark);margin-bottom:14px}
-.win.civ{background:var(--civ)}.win.uc{background:var(--uc)}.win.mw{background:var(--mw)}
-.win h2{font-size:clamp(28px,9vw,40px);font-weight:800}
-.win p{margin:8px 0 0;font-weight:500}
-.words{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:16px}
-.words div{background:var(--bg2);border-radius:18px;padding:14px;border-top:6px solid}
-.words .civ{border-color:var(--civ)}.words .uc{border-color:var(--uc)}
-.words small{color:var(--mut);font-size:13px;display:block}
-.words strong{font:600 20px/1.15 Unbounded,sans-serif;overflow-wrap:anywhere}
-table{width:100%;border-collapse:collapse;font-size:15px;margin-bottom:8px}
-th{text-align:left;color:var(--mut);font-weight:500;font-size:13px;padding:6px 6px}
-td{padding:10px 6px;border-top:1px solid var(--line);overflow-wrap:anywhere}
-td.civ{color:var(--civ)}td.uc{color:var(--uc)}td.mw{color:var(--mw)}
-tr.dead td:first-child{color:var(--mut);text-decoration:line-through}
-.rules h3{font-size:16px;margin:18px 0 6px}
-.rules p,.rules li{color:var(--mut)}
-.rules ul{padding-left:20px;margin:0}
-.ov{position:fixed;inset:0;background:rgb(10 3 12/.78);display:grid;place-items:end center;padding:16px 16px calc(16px + env(safe-area-inset-bottom));z-index:9}
-.dl{background:var(--bg2);border-radius:28px;padding:22px;width:min(528px,100%);max-height:90dvh;overflow:auto}
-.dl p{color:var(--mut);margin:0}
-.dl .hold{height:220px}
-</style>
-<main id="app" aria-live="polite"></main>
+<div id="app"></div>
 <script>
 {
+const L=window.Lumen;
 const P={
 nourriture:{n:'Nourriture',p:['Pizza/Quiche','Croissant/Pain au chocolat','Miel/Confiture','Crêpe/Gaufre','Frites/Chips','Sushi/Maki','Burger/Kebab','Fromage/Yaourt','Chocolat/Caramel','Pâtes/Riz','Fraise/Framboise','Café/Thé']},
 lieux:{n:'Lieux',p:['Plage/Piscine','Bibliothèque/Librairie','Gare/Aéroport','Hôpital/Pharmacie','Musée/Château','Supermarché/Marché','Restaurant/Cantine','École/Université','Boulangerie/Pâtisserie','Camping/Hôtel','Zoo/Ferme','Stade/Gymnase']},
@@ -131,13 +37,10 @@ const app=document.getElementById('app');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TABLE={3:[1,0],4:[1,0],5:[1,1],6:[1,1],7:[2,1],8:[2,1],9:[3,1],10:[3,1],11:[3,2],12:[3,2]};
 const def=n=>n<3?[1,0]:TABLE[n]||[Math.floor((n-1)/2)-2,2];
-const ROLE={c:{n:'Civil',cl:'civ'},u:{n:'Undercover',cl:'uc'},w:{n:'Mr. White',cl:'mw'}};
-const hue=i=>(i*47+330)%360;
+const ROLE={c:{n:'Civil',c:'blue'},u:{n:'Undercover',c:'red'},w:{n:'Mr. White',c:'yellow'}};
 const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['’]/g,' ').replace(/^\s*(le|la|les|l|un|une|des)\s+/,'').replace(/[^a-z0-9]+/g,' ').trim();
-const SPY='<svg class="spy" viewBox="0 0 200 130" aria-hidden="true"><ellipse cx="100" cy="60" rx="94" ry="14" fill="#140818"/><path d="M50 60C53 20 70 10 100 10s47 10 50 50z" fill="#140818"/><path d="M53 44h94l1 11H52z" fill="#ff5a7a"/><path d="M36 92c22-18 106-18 128 0-8 22-40 22-64 10-24 12-56 12-64-10z" fill="#140818"/><ellipse cx="73" cy="92" rx="14" ry="7.5" fill="#fff4f6"/><ellipse cx="127" cy="92" rx="14" ry="7.5" fill="#fff4f6"/><circle cx="77" cy="92" r="4.5" fill="#140818"/><circle cx="131" cy="92" r="4.5" fill="#140818"/></svg>';
-const EYE='<svg viewBox="0 0 64 40" aria-hidden="true"><path d="M2 20C12 6 22 2 32 2s20 4 30 18C52 34 42 38 32 38S12 34 2 20z" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="20" r="9" fill="currentColor"/></svg>';
 let S;
 
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
@@ -188,94 +91,98 @@ function end(team,wi){
   S.scr='end';save();
 }
 
-function roleRow(label,cl,v,key){
-  return `<div class="rr ${cl}"><span class="tag"></span><span class="lb">${label}${key?'':' <small>calculé</small>'}</span>${key?`<button class="st" data-act="dec" data-k="${key}" aria-label="Moins de ${label}">−</button>`:''}<b>${v}</b>${key?`<button class="st" data-act="inc" data-k="${key}" aria-label="Plus de ${label}">+</button>`:''}</div>`;
+
+const sig=(c,s)=>L.signal(c,s);
+const B=(t,k,a,x='')=>L.btn(t,k,`data-act="${a}" ${x}`);
+const ib=(n,l,a)=>L.iconButton(n,l,a);
+const gbar=t=>L.bar(t,ib('close','Quitter la partie','quit'),ib('help','Comment jouer','rules'));
+const list=()=>`<ul class="sh-list">${S.players.map((p,i)=>`<li class="sh-item"><span class="sh-grow label-large">${esc(p.n)}</span>${p.s?`<span class="body-small sh-soft">${p.s} pts</span>`:''}<button class="lm-ibtn" data-act="del" data-i="${i}" aria-label="Retirer ${esc(p.n)}">${L.icon('close')}</button></li>`).join('')}</ul>`;
+const add=max=>S.players.length<max?`<form id="add" class="sh-row"><input class="sh-field" id="name" placeholder="Prénom" maxlength="16" autocomplete="off" enterkeyhint="done" aria-label="Prénom du joueur">${L.btn('Ajouter','tonal','type="submit"')}</form>`:`<p class="body-small sh-soft">${max} joueurs au plus.</p>`;
+const cats=()=>`<div class="sh-chips">${Object.keys(P).map(k=>{const on=S.cats.includes(k);return `<button class="lm-btn lm-btn--48 lm-btn--${on?'tonal':'outlined'}" data-act="cat" data-k="${k}" aria-pressed="${on}">${P[k].n}</button>`}).join('')}</div>`;
+const picks=(act,skip)=>`<div class="sh-grid">${S.players.map((p,i)=>skip(i)?'':`<button class="lm-btn lm-btn--tonal sh-pick" data-act="${act}" data-i="${i}">${esc(p.n)}</button>`).join('')}</div>`;
+const table=(rows,r)=>`<table class="sh-table"><thead><tr><th>Joueur</th><th>Rôle</th><th>Manche</th><th>Total</th></tr></thead><tbody>${rows.map(({p,i})=>`<tr><td>${esc(p.n)}</td><td>${sig(ROLE[r.roles[i]].c,16)}${ROLE[r.roles[i]].n}</td><td>${r.pts[i]?'+'+r.pts[i]:'0'}</td><td><b>${p.s}</b></td></tr>`).join('')}</tbody></table>`;
+const holdCard=(i,b)=>`<div class="sh-hold" data-hold="${i}" role="button" tabindex="0" aria-label="Maintenir pour regarder"><div class="f">${L.icon('lock',48)}<span class="body">Garde le doigt appuyé pour regarder</span></div><div class="b">${b}</div></div>`;
+const dlg=(h,x='')=>`<div class="sh-scrim lm-scrim" data-act="close"><div class="lm-dialog" role="dialog" aria-modal="true">${h}${x}</div></div>`;
+const ask=(t,p,yes,act,no)=>dlg(`<h2>${t}</h2>${p?`<p class="sh-center">${p}</p>`:''}${B(yes,'filled',act)}${B(no,'48','close')}`);
+let lastScr='',lastDlg='';
+function paint(v){
+  const d=S.dlg?S.dlg.t:'',h=vDlg();
+  app.innerHTML=`<div class="sh-screen ${lastScr===S.scr?'sh-still':''}">${v}</div>${lastDlg===d?h.replace('class="sh-scrim','style="animation:none" class="sh-scrim'):h}`;
+  lastScr=S.scr;lastDlg=d;
 }
+const SPY='<svg viewBox="0 0 200 130" aria-hidden="true"><ellipse cx="100" cy="60" rx="94" ry="14" fill="#140818"/><path d="M50 60C53 20 70 10 100 10s47 10 50 50z" fill="#140818"/><path d="M53 44h94l1 11H52z" fill="#ff5a7a"/><path d="M36 92c22-18 106-18 128 0-8 22-40 22-64 10-24 12-56 12-64-10z" fill="#140818"/><ellipse cx="73" cy="92" rx="14" ry="7.5" fill="#fff4f6"/><ellipse cx="127" cy="92" rx="14" ry="7.5" fill="#fff4f6"/><circle cx="77" cy="92" r="4.5" fill="#140818"/><circle cx="131" cy="92" r="4.5" fill="#140818"/></svg>';
+
+const step=(l,c,v,k)=>`<li class="sh-item">${sig(c)}<span class="sh-grow label-large">${l}</span>${k?`<button class="lm-ibtn lm-ibtn--tonal stat" data-act="dec" data-k="${k}" aria-label="Moins de ${l}">−</button>`:''}<b class="stat num">${v}</b>${k?`<button class="lm-ibtn lm-ibtn--tonal stat" data-act="inc" data-k="${k}" aria-label="Plus de ${l}">+</button>`:'<span class="gap"></span>'}</li>`;
 function vSetup(){
   const n=S.players.length,c=n-S.u-S.w,w=why();
-  return `<header class="hero">${SPY}<h1>Undercover</h1><p>Un mot secret pour chacun, quelques infiltrés parmi vous. Démasquez-les avant qu'ils ne gagnent.</p></header>
-  <section><h2>Joueurs <span class="n">${n}</span></h2>
-  <ul class="pl">${S.players.map((p,i)=>`<li><span class="dot" style="--h:${hue(i)}"></span><span class="nm">${esc(p.n)}</span>${p.s?`<span class="sc">${p.s} pts</span>`:''}<button class="x" data-act="del" data-i="${i}" aria-label="Retirer ${esc(p.n)}">×</button></li>`).join('')}</ul>
-  ${n<20?`<form id="add" class="row"><input id="name" placeholder="Prénom du joueur" maxlength="16" autocomplete="off" enterkeyhint="done" aria-label="Prénom du joueur"><button class="btn sm" type="submit">Ajouter</button></form>`:'<p class="mut">20 joueurs maximum.</p>'}
-  </section>
-  <section><h2>Rôles</h2><div class="roles">${roleRow('Civils','civ',Math.max(c,0),null)}${roleRow('Undercovers','uc',S.u,'u')}${roleRow('Mr. White','mw',S.w,'w')}</div>${w&&n>=3?`<p class="warn">${w}</p>`:''}</section>
-  <section><h2>Catégories</h2><div class="chips">${Object.keys(P).map(k=>{const on=S.cats.includes(k);return `<button class="chip${on?' on':''}" data-act="cat" data-k="${k}" aria-pressed="${on}">${P[k].n}</button>`}).join('')}</div></section>
-  <div class="foot"><button class="btn" data-act="start" ${w?'disabled':''}>${w&&n<3?`Encore ${3-n} joueur${3-n>1?'s':''} pour jouer`:'Lancer la partie'}</button>
-  <div class="row"><button class="btn ghost" onclick="mjHome(this)">Tous les jeux</button><button class="btn ghost" data-act="rules">Règles</button>${S.players.some(p=>p.s)?'<button class="btn ghost" data-act="reset">Scores à zéro</button>':''}</div></div>`;
+  return `${L.bar('Undercover','home',ib('help','Comment jouer','rules'))}
+  <main class="sh-stack"><div class="sh-row intro"><div class="sh-logo">${SPY}</div><p class="body-large sh-soft">Un mot secret pour chacun, quelques infiltrés parmi vous. Démasquez-les.</p></div>
+  <section class="sh-section"><h2 class="title">Joueurs · ${n}</h2>${n?list():''}${add(20)}</section>
+  <section class="sh-section"><h2 class="title">Rôles</h2><ul class="sh-list">${step('Civils','blue',Math.max(c,0))}${step('Undercovers','red',S.u,'u')}${step('Mr. White','yellow',S.w,'w')}</ul></section>
+  <section class="sh-section"><h2 class="title">Catégories</h2>${cats()}</section>
+  <div class="sh-section">${w?`<p class="body sh-soft sh-center" role="status">${w}</p>`:''}${B('Jouer','filled','start',w?'disabled':'')}${S.players.some(p=>p.s)?B('Scores à zéro','tonal','reset'):''}${L.btn('Tous les jeux','48','data-lm="home"')}</div></main>`;
 }
-const top=(a,b)=>`<div class="top"><span>${a}</span><span>${b}</span><button class="q" data-act="quit">Quitter</button></div>`;
 function hold(i){
   const w=wordOf(i);
-  return `<div class="hold" data-hold="${i}" role="button" tabindex="0" aria-label="Maintenir pour voir le mot"><div class="f">${EYE}<span>Maintiens appuyé pour voir ton mot</span></div><div class="b">${w?`<small>Ton mot</small><strong>${esc(w)}</strong>`:`<strong>Tu es Mr. White</strong><small>Tu n'as pas de mot. Écoute, bluffe, devine.</small>`}</div></div>`;
+  return holdCard(i,w?`<span class="body">Ton mot</span><strong>${esc(w)}</strong>`:`${sig('yellow',48)}<strong>Tu es Mr. White</strong><span class="body">Tu n'as pas de mot. Écoute, bluffe, devine.</span>`);
 }
 function vDeal(){
   const r=S.r,i=r.idx,n=S.players.length;
-  return `${top('Distribution',`${i+1} / ${n}`)}<h2 class="big">Passe le téléphone à <em>${esc(S.players[i].n)}</em></h2><p class="mut">Les autres, regardez ailleurs.</p>${hold(i)}
-  <button class="btn" id="nx" data-act="next" ${r.seen?'':'disabled'}>${i+1<n?"J'ai vu, au suivant":"J'ai vu, on commence"}</button>`;
+  return `${gbar('Distribution')}<main class="sh-stack"><p class="body-small sh-soft">Joueur ${i+1} sur ${n}</p><h2 class="headline">Passe le téléphone à ${esc(S.players[i].n)}</h2><p class="body sh-soft">Les autres, regardez ailleurs.</p>${hold(i)}
+  ${B(i+1<n?'Joueur suivant':'Commencer','filled','next',`id="nx" ${r.seen?'':'disabled'}`)}</main>`;
 }
 function vClues(){
   const r=S.r,o=order(),dead=r.roles.map((x,i)=>i).filter(i=>!r.alive[i]);
-  return `${top(`Tour ${r.turn}`,`${o.length} en jeu`)}<h2 class="big">Un indice chacun, dans cet ordre</h2>
-  <p class="mut">Un mot ou une courte expression. Interdit : ton mot, sa famille, un indice déjà dit.</p>
-  <ol class="ord">${o.map((i,k)=>`<li><span class="dot" style="--h:${hue(i)}"></span><span class="nm">${esc(S.players[i].n)}</span>${k===0?'<span class="first">commence</span>':''}<button class="peek" data-act="peek" data-i="${i}">revoir</button></li>`).join('')}</ol>
-  ${dead.length?`<p class="gone">Éliminés : ${dead.map(i=>`${esc(S.players[i].n)} (${ROLE[r.roles[i]].n})`).join(', ')}</p>`:''}
-  <button class="btn" data-act="tovote">Passer au vote</button>`;
+  return `${gbar(`Tour ${r.turn}`)}<main class="sh-stack"><h2 class="headline">Un indice chacun, dans cet ordre</h2>
+  <p class="body sh-soft">Un mot ou une courte expression. Interdit : ton mot, sa famille, un indice déjà dit.</p>
+  <ol class="sh-list">${o.map((i,k)=>`<li class="sh-item"><span class="stat">${k+1}</span><span class="sh-grow label-large">${esc(S.players[i].n)}</span>${L.btn('Son mot','48',`data-act="peek" data-i="${i}" aria-label="Revoir le mot de ${esc(S.players[i].n)}"`)}</li>`).join('')}</ol>
+  ${dead.length?`<p class="body-small sh-soft">Éliminés : ${dead.map(i=>`${esc(S.players[i].n)} (${ROLE[r.roles[i]].n})`).join(' · ')}</p>`:''}
+  ${B('Voter','filled','tovote')}</main>`;
 }
 function vVote(){
-  const r=S.r;
-  return `${top(`Tour ${r.turn}`,'Vote')}<h2 class="big">Qui le groupe élimine-t-il ?</h2><p class="mut">Votez à voix haute, puis touchez le joueur désigné.</p>
-  <div class="grid">${S.players.map((p,i)=>r.alive[i]?`<button class="pb" data-act="pick" data-i="${i}"><span class="dot" style="--h:${hue(i)}"></span>${esc(p.n)}</button>`:'').join('')}</div>
-  <button class="btn ghost" data-act="tie">Égalité : un tour d'indices de plus</button>
-  <button class="btn ghost" data-act="back">Retour aux indices</button>`;
+  return `${gbar('Vote')}<main class="sh-stack"><h2 class="headline">Qui le groupe élimine-t-il ?</h2><p class="body sh-soft">Votez à voix haute, puis touchez le joueur désigné.</p>${picks('pick',i=>!S.r.alive[i])}
+  <p class="body-small sh-soft">En cas d'égalité, on refait un tour d'indices.</p>${B('Égalité','outlined','tie')}${B('Retour aux indices','48','back')}</main>`;
 }
 function vReveal(){
   const r=S.r,i=r.elim,ro=ROLE[r.roles[i]],white=r.roles[i]==='w';
-  let body='<button class="btn" data-act="cont">Continuer</button>';
-  if(white&&r.guess===null)body=`<form id="guess"><label for="gw">Mr. White, dernière chance : quel est le mot des Civils ?</label><input id="gw" autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="go"><button class="btn" type="submit">Valider</button></form>`;
-  else if(white)body=`<p class="res">« ${esc(r.guessTxt)} » : raté.</p><button class="btn" data-act="cont">Continuer</button><button class="btn ghost" data-act="force">C'était bon (faute de frappe)</button>`;
-  return `${top(`Tour ${r.turn}`,'Élimination')}<div class="rev ${ro.cl}"><small>${esc(S.players[i].n)} était</small><strong>${ro.n}</strong></div>${body}`;
+  let body=B('Continuer','filled','cont');
+  if(white&&r.guess===null)body=`<form id="guess" class="sh-stack"><label class="body-large" for="gw">Mr. White, dernière chance : quel est le mot des Civils ?</label><input class="sh-field" id="gw" style="flex:none" autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="go">${L.btn('Valider','filled','type="submit"')}</form>`;
+  else if(white)body=`<p class="body-large sh-center">« ${esc(r.guessTxt)} » : ce n'est pas ça.</p>${B('Continuer','filled','cont')}${B('Accepter le mot','tonal','force')}`;
+  return `${gbar('Élimination')}<main class="sh-stack"><div class="sh-result">${sig(ro.c,56)}<span class="body-large">${esc(S.players[i].n)} était</span><h2 class="headline">${ro.n}</h2></div>${body}</main>`;
 }
 function vEnd(){
-  const r=S.r,W={c:['Les Civils gagnent','civ','Tous les infiltrés sont démasqués.'],i:['Les infiltrés gagnent','uc','Il ne reste qu\'un seul Civil.'],w:['Mr. White gagne','mw','Il a trouvé le mot des Civils.']}[r.win];
+  const r=S.r,W={c:['Les Civils gagnent !','blue','Tous les infiltrés sont démasqués.'],i:['Les infiltrés gagnent !','red','Il ne reste qu\'un seul Civil.'],w:['Mr. White gagne !','yellow','Il a trouvé le mot des Civils.']}[r.win];
   const rows=S.players.map((p,i)=>({p,i})).sort((x,y)=>y.p.s-x.p.s);
-  return `<div class="win ${W[1]}"><h2>${W[0]}</h2><p>${W[2]}</p></div>
-  <div class="words"><div class="civ"><small>Mot des Civils</small><strong>${esc(r.a)}</strong></div><div class="uc"><small>Mot de l'Undercover</small><strong>${esc(r.b)}</strong></div></div>
-  <table><thead><tr><th>Joueur</th><th>Rôle</th><th>Manche</th><th>Total</th></tr></thead><tbody>${rows.map(({p,i})=>`<tr class="${r.alive[i]?'':'dead'}"><td>${esc(p.n)}</td><td class="${ROLE[r.roles[i]].cl}">${ROLE[r.roles[i]].n}</td><td>${r.pts[i]?'+'+r.pts[i]:'0'}</td><td><b>${p.s}</b></td></tr>`).join('')}</tbody></table>
-  <button class="btn" data-act="start">Nouvelle manche</button><button class="btn ghost" data-act="setup">Modifier les joueurs</button>`;
+  return `${L.bar('Résultats',ib('back','Joueurs et rôles','setup'))}<main class="sh-stack"><div class="sh-result">${sig(W[1],56)}<h2 class="headline">${W[0]}</h2><p class="body">${W[2]}</p></div>
+  <div class="sh-row"><div class="lm-stat"><small>Mot des Civils</small><b>${esc(r.a)}</b></div><div class="lm-stat"><small>Mot de l'Undercover</small><b>${esc(r.b)}</b></div></div>
+  ${table(rows,r)}${B('Nouvelle manche','filled','start')}${B('Modifier la partie','tonal','setup')}${L.btn('Tous les jeux','48','data-lm="home"')}</main>`;
 }
-function vRules(){
-  return `<div class="rules"><h2 class="big">Règles</h2>
-  <h3>Les rôles</h3><ul><li><b>Civils</b> : ils ont tous le même mot.</li><li><b>Undercover</b> : un mot proche, sans savoir qu'il est l'infiltré.</li><li><b>Mr. White</b> : aucun mot, il doit bluffer.</li></ul>
-  <h3>Une manche</h3><ul><li>Chacun découvre son mot en secret.</li><li>À tour de rôle, chacun donne un indice : un mot ou une courte expression.</li><li>Le groupe débat puis vote pour éliminer un joueur, dont le rôle est révélé.</li><li>En cas d'égalité, on refait un tour d'indices.</li><li>Mr. White éliminé peut gagner seul s'il devine le mot des Civils.</li></ul>
-  <h3>Victoire</h3><ul><li>Civils : tous les infiltrés sont éliminés.</li><li>Infiltrés : il ne reste qu'un seul Civil.</li></ul>
-  <h3>Points</h3><ul><li>Victoire des Civils : +2 par Civil.</li><li>Victoire des infiltrés : +10 par Undercover, +6 par Mr. White encore en jeu.</li><li>Mr. White trouve le mot : +6.</li></ul></div>
-  <button class="btn" data-act="setup">Retour</button>`;
-}
+const RULES=`<h2>Comment jouer</h2><h3>Les rôles</h3><ul><li>Civils : ils ont tous le même mot.</li><li>Undercover : un mot proche, sans savoir qu'il est l'infiltré.</li><li>Mr. White : aucun mot, il doit bluffer.</li></ul>
+  <h3>Une manche</h3><ul><li>Chacun découvre son mot en secret.</li><li>À tour de rôle, chacun donne un indice.</li><li>Le groupe vote pour éliminer un joueur. Son rôle est révélé.</li><li>Mr. White éliminé gagne s'il devine le mot des Civils.</li></ul>
+  <h3>Victoire</h3><ul><li>Civils : tous les infiltrés sont éliminés. +2 par Civil.</li><li>Infiltrés : il ne reste qu'un Civil. +10 par Undercover, +6 par Mr. White encore en jeu.</li><li>Mr. White trouve le mot : +6.</li></ul>`;
 function vDlg(){
   const d=S.dlg;if(!d)return '';
-  let h='';
-  if(d.t==='elim')h=`<h2>Éliminer ${esc(S.players[d.i].n)} ?</h2><p>Son rôle sera révélé.</p><button class="btn" data-act="elim">Oui, éliminer</button><button class="btn ghost" data-act="close">Annuler</button>`;
-  if(d.t==='peek')h=`<h2>Mot de ${esc(S.players[d.i].n)}</h2><p>Les autres, regardez ailleurs.</p>${hold(d.i)}<button class="btn ghost" data-act="close">Fermer</button>`;
-  if(d.t==='quit')h=`<h2>Abandonner la manche ?</h2><p>Aucun point ne sera compté.</p><button class="btn" data-act="doquit">Abandonner</button><button class="btn ghost" data-act="close">Continuer à jouer</button>`;
-  if(d.t==='reset')h=`<h2>Remettre les scores à zéro ?</h2><button class="btn" data-act="doreset">Oui, remettre à zéro</button><button class="btn ghost" data-act="close">Annuler</button>`;
-  return `<div class="ov" data-act="close"><div class="dl" role="dialog" aria-modal="true">${h}</div></div>`;
+  if(d.t==='rules')return dlg(RULES,B('Compris','filled','close'));
+  if(d.t==='elim')return ask(`Éliminer ${esc(S.players[d.i].n)} ?`,'Son rôle sera révélé.','Éliminer','elim','Annuler');
+  if(d.t==='peek')return dlg(`<h2>Mot de ${esc(S.players[d.i].n)}</h2><p class="sh-center">Les autres, regardez ailleurs.</p>${hold(d.i)}`,B('Fermer','48','close'));
+  if(d.t==='quit')return ask('Quitter la manche ?','Aucun point ne sera compté.','Quitter','doquit','Continuer');
+  return ask('Remettre les scores à zéro ?','','Remettre à zéro','doreset','Annuler');
 }
 function render(){
-  const v={setup:vSetup,deal:vDeal,clues:vClues,vote:vVote,reveal:vReveal,end:vEnd,rules:vRules}[S.scr]||vSetup;
-  app.innerHTML=v()+vDlg();
+  paint(({setup:vSetup,deal:vDeal,clues:vClues,vote:vVote,reveal:vReveal,end:vEnd}[S.scr]||vSetup)());
   if(S.focus){const e=document.getElementById('name');e&&e.focus();S.focus=false}
 }
 function go(scr){S.scr=scr;S.dlg=null;render();scrollTo(0,0)}
 
 app.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
-  if(b.classList.contains('ov')&&e.target!==b)return;
+  if(b.classList.contains('sh-scrim')&&e.target!==b)return;
   const a=b.dataset.act,i=+b.dataset.i,k=b.dataset.k,r=S.r;
   if(a==='del'){S.players.splice(i,1);[S.u,S.w]=def(S.players.length);save();render()}
   else if(a==='inc'||a==='dec'){S[k]=Math.max(0,S[k]+(a==='inc'?1:-1));save();render()}
   else if(a==='cat'){S.cats=S.cats.includes(k)?S.cats.filter(x=>x!==k):[...S.cats,k];save();render()}
   else if(a==='start'){if(!why()){startRound();go('deal')}}
-  else if(a==='rules')go('rules');
+  else if(a==='rules'){S.dlg={t:'rules'};render()}
   else if(a==='setup')go('setup');
   else if(a==='reset')S.dlg={t:'reset'},render();
   else if(a==='doreset'){S.players.forEach(p=>p.s=0);save();go('setup')}
@@ -318,14 +225,12 @@ app.addEventListener('keyup',e=>{if(held&&(e.key===' '||e.key==='Enter'))off()})
 function start(d){
   S=d&&d.scr?d:fresh(load());
   S.dlg=null;
-  if(S.scr!=='setup'&&S.scr!=='rules'&&!S.r)S.scr='setup';
+  if(S.scr!=='setup'&&!S.r)S.scr='setup';
   render();
-  window.claude?.hot?.snapshot?.(()=>S);
 }
-const h=window.claude?.hot;
-h&&h.ready?h.ready(start):start(h?.data??null);
+start(null);
 }
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
-<script>window.mjHome=function(b,twice){if(twice&&!(b._t&&Date.now()-b._t<2500)){b._t=Date.now();b.classList.add("mj-arm");setTimeout(()=>b.classList.remove("mj-arm"),2500);return}location.href="./"}</script><style>.mj-arm{outline:4px solid #ff4d6d!important;outline-offset:2px}.mj-ic{width:52px;height:52px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;flex:none}</style><script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body>
 </html>

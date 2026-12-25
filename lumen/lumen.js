@@ -8,6 +8,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     const m = document.querySelector('meta[name=theme-color]');
     if (m) m.content = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim();
+    if (window.Lumen && window.Lumen.opt.onTheme) window.Lumen.opt.onTheme();
   }
   mq.addEventListener('change', apply);
   addEventListener('DOMContentLoaded', apply);
@@ -15,6 +16,7 @@
   const P = '12.00,2.80 14.70,9.08 21.51,9.71 16.37,14.22 17.88,20.89 12.00,17.40 6.12,20.89 7.63,14.22 2.49,9.71 9.30,9.08';
   const I = {
     back: '<path d="M20 12H4"/><path d="M11 5L4 12L11 19"/>',
+    close: '<path d="M6 6L18 18"/><path d="M18 6L6 18"/>',
     undo: '<path d="M8 4L4 8L8 12"/><path d="M4 8H14"/><path d="M14 8A5.5 5.5 0 0 1 14 19"/><path d="M14 19H8"/>',
     restart: '<path d="M18.58 8.40A7.5 7.5 0 1 1 13.40 4.63"/><path d="M19.5 3.5L18.6 8.6L13.5 8.2"/>',
     hint: '<path d="M8.23 14.17A6 6 0 1 1 15.75 14.19"/><path d="M8.3 14.2L9.5 17H14.5L15.7 14.2"/><path d="M10 21H14"/>',
@@ -25,7 +27,81 @@
     starOutline: `<polygon class="lm-star-off" points="${P}"/>`
   };
   const icon = (n, s = 24) => `<svg class="lm-icon" style="width:${s}px;height:${s}px" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+  const SIG = {
+    red: '<circle cx="16" cy="16" r="16" fill="var(--light-red)"/><circle cx="16" cy="16" r="6" fill="var(--on-light)"/>',
+    yellow: '<path d="M16 2L31 29H1Z" fill="var(--light-yellow)" stroke="var(--light-yellow)" stroke-width="2" stroke-linejoin="round"/><path d="M16 14L22 24H10Z" fill="var(--on-light-yellow)"/>',
+    blue: '<rect width="32" height="32" rx="7" fill="var(--light-blue)"/><rect x="11" y="11" width="10" height="10" fill="var(--on-light)"/>'
+  };
+  const btn = (label, kind = '', attrs = '') => `<button class="lm-btn ${kind ? 'lm-btn--' + kind : ''}" ${attrs}>${label}</button>`;
+  /* Options de la page : { home2, items: [[libellé, action]], onOpen, onClose, onTheme } */
+  const opt = { items: [] };
+  let box = null, closed = null;
+  function close() {
+    if (!box) return;
+    box.remove(); box = null;
+    for (const e of document.body.children) e.inert = false;
+    const f = closed; closed = null; if (f) f();
+  }
+  /* Dialogue : buttons = [[libellé, variante, action]]. L'action ferme d'abord le dialogue. */
+  function dialog({ title, body = '', top = '', buttons = [], dismiss = true, sheet = false, onClose = null }) {
+    closed = null; close(); closed = onClose;
+    for (const e of document.body.children) e.inert = true;
+    box = document.createElement('div');
+    box.className = 'sh-scrim lm-scrim' + (sheet ? ' sh-scrim--sheet' : '');
+    box.innerHTML = `<div class="lm-dialog" role="dialog" aria-modal="true" aria-label="${title}">${top}<h2>${title}</h2>${body}${buttons.map(([t, k], i) => btn(t, k, `data-b="${i}"`)).join('')}</div>`;
+    const me = box;
+    box.addEventListener('click', e => {
+      const b = e.target.closest('[data-b]');
+      if (b) { const f = buttons[b.dataset.b][2]; close(); if (f) f(); }
+      else if (dismiss && e.target === me) close();
+    });
+    box._dismiss = dismiss;
+    document.body.append(box);
+    box.querySelector('.lm-dialog button')?.focus({ preventScroll: true });
+    return box;
+  }
+  function settings() {
+    if (!box && opt.onOpen) opt.onOpen();
+    const b = dialog({
+      title: 'Réglages', sheet: true, onClose: () => opt.onClose && opt.onClose(),
+      body: window.Lumen.themePicker() + opt.items.map(([t], i) => btn(typeof t === 'function' ? t() : t, 'tonal', `data-item="${i}"`)).join(''),
+      buttons: [['Fermer', '']]
+    });
+    b.addEventListener('click', e => {
+      const t = e.target.closest('[data-theme-pick]'), i = e.target.closest('[data-item]');
+      if (t) window.Lumen.setTheme(t.dataset.themePick); else if (i) opt.items[i.dataset.item][1](); else return;
+      e.stopPropagation(); const o = opt.onOpen; opt.onOpen = null; settings(); opt.onOpen = o;
+    });
+  }
+  /* Retour au menu. Pour les petits (home2), il faut deux touches. */
+  let armed = 0;
+  function toast(text, ms = 2500) {
+    document.querySelector('.sh-toast')?.remove();
+    const d = document.createElement('div');
+    d.className = 'lm-banner sh-toast'; d.setAttribute('role', 'status'); d.innerHTML = `<span>${text}</span>`;
+    document.body.append(d); setTimeout(() => d.remove(), ms);
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-lm]'); if (!b) return;
+    const a = b.dataset.lm;
+    if (a === 'settings') settings();
+    else if (a === 'home') location.href = './';
+    else if (a === 'home2') {
+      if (Date.now() - armed < 2500) location.href = './';
+      else { armed = Date.now(); toast('Touche encore la flèche pour quitter.'); }
+    }
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && box && box._dismiss) close(); });
+  const lmBtn = (n, label, a) => `<button class="lm-ibtn" data-lm="${a}" aria-label="${label}" title="${label}">${icon(n)}</button>`;
   window.Lumen = {
+    opt, btn, dialog, settings, close, toast,
+    get busy() { return !!box; },
+    signal: (c, s = 24) => `<svg class="sig" style="width:${s}px;height:${s}px" viewBox="0 0 32 32" aria-hidden="true">${SIG[c]}</svg>`,
+    color: n => getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim(),
+    /* Barre : left = 'home' (Tous les jeux), 'home2' (deux touches) ou du HTML ; right = HTML avant Réglages. */
+    bar: (title, left = 'home', right = '') => `<header class="lm-topbar">${left.startsWith('home') ? lmBtn('back', left === 'home2' ? 'Tous les jeux, touche deux fois' : 'Tous les jeux', left) : left}<h1>${title}</h1>${right}${lmBtn('settings', 'Réglages', 'settings')}</header>`,
+    home: ({ art, name, text, buttons, extra = '' }) => `<div class="sh-screen">${window.Lumen.bar('')}<main class="sh-home"><div class="sh-logo">${art}</div><h2 class="display">${name}</h2><p class="body-large sh-soft">${text}</p><div class="sh-stack">${buttons}${btn('Tous les jeux', '48', 'data-lm="home"')}</div>${extra}</main></div>`,
+    reduced: matchMedia('(prefers-reduced-motion:reduce)').matches,
     icon,
     stars: (n, s) => `<span class="lm-stars" role="img" aria-label="${n} étoile${n > 1 ? 's' : ''} sur 3">${[1, 2, 3].map(i => icon(i <= n ? 'star' : 'starOutline', s)).join('')}</span>`,
     iconButton: (n, label, act, cls = '') => `<button class="lm-ibtn ${cls}" data-act="${act}" aria-label="${label}" title="${label}">${icon(n)}</button>`,

@@ -9,8 +9,9 @@ Toute tâche qui crée ou modifie une interface (jeu, écran, menu, bouton, icô
 - Avant de commencer, lis `lumen/tokens.css`, `lumen/bundle.css`, `lumen/shell.css` et `lumen/lumen.js`. Exemple complet : `takuzu.html`.
 - Guide complet, si tu y as accès : design system « Lumen » sur claude.ai, https://claude.ai/artifact/95AgjrfMCQsHqF2XWKXQSi
 - `tokens.css` et `bundle.css` sont des copies de Lumen : ne les modifie pas ici.
+- `shell.css` et `lumen.js` sont la couche web commune : accueil, listes, champ de texte, dialogues, réglages, retour au menu. Regarde-y avant d'écrire du CSS ou du JS.
 - Il manque un jeton, un composant ou une icône ? Propose de l'ajouter à Lumen d'abord. Ne bricole pas dans le jeu.
-- Jeux d'avant Lumen : `undercover`, `insider`, `sudoku`, `gribouille`, `taupe`, `ballons`, `pareil`, `memory`. Si tu modifies l'interface de l'un d'eux, passe l'écran touché en Lumen. Une correction de logique seule ne l'exige pas.
+- Tout le site est en Lumen : garde-le ainsi.
 
 ### À respecter
 
@@ -20,14 +21,14 @@ Toute tâche qui crée ou modifie une interface (jeu, écran, menu, bouton, icô
 - Ni ombre, ni dégradé, ni bordure décorative, ni emoji. La hiérarchie vient des niveaux de `surface-container`.
 - Texte en accent chaud : `--tertiary-text`, jamais `--tertiary`.
 - Une couleur n'est jamais seule : rond = rouge, triangle = jaune, carré = bleu.
-- Cibles tactiles de 48 px, 56 px pour les actions en jeu. Sur un plateau, vise 48 px et ne descends pas sous 44.
-- Thèmes clair, sombre et système, via `lumen.js`.
+- Cibles tactiles de 48 px, 56 px pour les actions en jeu. Sur un plateau, vise 48 px et ne descends pas sous 44. Seule exception : la grille du Sudoku, qui prend toute la largeur (9 colonnes).
+- Thèmes clair, sombre et système, via `lumen.js`. Un jeu sur canvas lit ses couleurs avec `Lumen.color()` et les relit dans `Lumen.opt.onTheme`.
 - Français, tutoiement, phrases courtes, boutons de 1 à 3 mots. Point d'exclamation seulement pour une victoire.
 
 ## Ajouter un jeu
 
 1. Un fichier `nom.html` à la racine, avec dans `<head>` les trois feuilles de style `lumen/` puis `lumen/lumen.js`.
-2. Un retour vers `./` nommé « Tous les jeux », dans l'interface du jeu. Pas de bouton flottant : il ne répondait pas toujours sur iPhone. Pour les petits, demande deux touches pendant la partie.
+2. Un retour nommé « Tous les jeux », dans l'interface du jeu : `data-lm="home"`, ou `data-lm="home2"` pendant une partie pour les petits (deux touches). Pas de bouton ajouté par-dessus le jeu en bas : il ne répondait pas toujours sur iPhone.
 3. Une carte dans `index.html`, dans la bonne partie : « Jeux de société », ou « Autres jeux » puis « Pour les grands » ou « Pour les enfants ».
 4. Le fichier dans la liste `FILES` de `sw.js`, et dans `README.md`.
 

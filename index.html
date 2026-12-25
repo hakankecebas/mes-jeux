@@ -53,7 +53,7 @@ h2{margin-top:var(--space-3)}h3{color:var(--on-surface-variant)}
 {
 const over=document.getElementById('over'),set=document.getElementById('set');
 set.innerHTML=Lumen.icon('settings');
-const show=()=>{over.innerHTML=`<div class="sh-scrim sh-scrim--sheet lm-scrim"><div class="lm-dialog" role="dialog" aria-modal="true" aria-label="Réglages"><h2 style="margin:0">Réglages</h2>${Lumen.themePicker()}<p class="body-small">Le thème s’applique au menu et à Takuzu.</p><button class="lm-btn lm-btn--48" data-close>Fermer</button></div></div>`};
+const show=()=>{over.innerHTML=`<div class="sh-scrim sh-scrim--sheet lm-scrim"><div class="lm-dialog" role="dialog" aria-modal="true" aria-label="Réglages"><h2 style="margin:0">Réglages</h2>${Lumen.themePicker()}<button class="lm-btn lm-btn--48" data-close>Fermer</button></div></div>`};
 set.onclick=show;
 over.addEventListener('click',e=>{const t=e.target.closest('[data-theme-pick]');if(t){Lumen.setTheme(t.dataset.themePick);show()}else if(e.target.closest('[data-close]')||e.target.classList.contains('sh-scrim'))over.innerHTML=''});
 }

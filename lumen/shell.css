@@ -21,3 +21,63 @@ h1,h2,h3,p{margin:0}
 .sh-seg .lm-btn{flex:1;padding:0}
 @keyframes sh-in{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Écran de hauteur fixe : le plateau prend la place restante. */
+.sh-fit{height:100dvh;min-height:0;overflow:hidden}
+.sh-still{animation:none}
+.sh-grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.sh-center{text-align:center}
+.lm-topbar h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Accueil d'un jeu */
+.sh-home{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-4);text-align:center;padding-block:var(--space-3)}
+.sh-home .sh-stack{width:100%;max-width:var(--size-dialog-max);margin-top:var(--space-3)}
+.sh-logo{width:128px;height:128px;flex:none;border-radius:var(--radius-full);background:var(--primary-container);display:grid;place-items:center;overflow:hidden}
+.sh-logo svg{width:88px;height:88px}
+/* Listes, choix, champ de texte */
+.sh-list{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-2)}
+.sh-item{display:flex;align-items:center;gap:var(--space-2);min-height:56px;padding:var(--space-1) var(--space-1) var(--space-1) var(--space-4);border-radius:var(--radius-md);background:var(--surface-container-high)}
+.sh-item svg.sig{width:24px;height:24px;flex:none}
+.sh-chips{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.sh-chips .lm-btn{padding:0 var(--space-4)}
+.sh-field{flex:1;min-width:0;width:100%;height:56px;border:0;border-radius:var(--radius-md);padding:0 var(--space-4);background:var(--surface-container-highest);color:var(--on-surface);font:400 16px/24px var(--font-sans);box-shadow:inset 0 0 0 1px var(--outline)}
+.sh-field::placeholder{color:var(--on-surface-variant);opacity:1}
+.sh-field:focus{outline:none;box-shadow:inset 0 0 0 2px var(--primary)}
+.sh-section{display:flex;flex-direction:column;gap:var(--space-3);margin-top:var(--space-3)}
+.sh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:var(--space-2)}
+.sh-pick{min-height:64px;height:auto;padding:var(--space-2) var(--space-3);border-radius:var(--radius-md);overflow-wrap:anywhere}
+/* Carte de résultat et tableau */
+.sh-result{display:grid;justify-items:center;gap:var(--space-2);text-align:center;padding:var(--space-5) var(--space-4);border-radius:var(--radius-lg);background:var(--primary-container);color:var(--on-primary-container)}
+.sh-result svg.sig{width:56px;height:56px}
+.sh-table{width:100%;border-collapse:collapse;font:400 15px/22px var(--font-sans)}
+.sh-table th{text-align:left;font:500 12px/16px var(--font-sans);color:var(--on-surface-variant);padding:var(--space-2) var(--space-1)}
+.sh-table td{padding:var(--space-2) var(--space-1);overflow-wrap:anywhere}
+.sh-table svg.sig{width:16px;height:16px;vertical-align:-3px;margin-right:var(--space-1)}
+.lm-dialog>*{flex:none}
+.lm-dialog h3{font:500 16px/24px var(--font-sans);color:var(--on-surface)}
+.lm-dialog ul{margin:0;padding-left:20px;color:var(--on-surface-variant)}
+/* Carte secrète : visible seulement tant que le doigt reste dessus */
+.sh-hold{height:min(44dvh,300px);border-radius:var(--radius-lg);background:var(--surface-container-high);color:var(--on-surface-variant);display:grid;place-items:center;text-align:center;padding:var(--space-4);cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sh-hold:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.sh-hold .f,.sh-hold .b{display:grid;justify-items:center;gap:var(--space-3)}
+.sh-hold .b{display:none;gap:var(--space-2)}
+.sh-hold.on{background:var(--primary-container);color:var(--on-primary-container)}
+.sh-hold.on .f{display:none}.sh-hold.on .b{display:grid}
+.sh-hold svg{width:48px;height:48px}
+.sh-hold strong{font:600 32px/40px var(--font-sans);overflow-wrap:anywhere}
+.lm-dialog .sh-hold{height:220px;background:var(--surface-container-highest)}
+.lm-dialog .sh-hold.on{background:var(--primary-container)}
+/* Chrono */
+.sh-clock{font:600 57px/64px var(--font-sans);text-align:center;font-variant-numeric:tabular-nums}
+.sh-bar{height:8px;border-radius:var(--radius-full);background:var(--surface-container-highest);overflow:hidden}
+.sh-bar i{display:block;height:100%;width:100%;background:var(--primary)}
+/* Jeux sur canvas : accueil par-dessus, barre flottante, message de sortie */
+.sh-over{position:fixed;inset:0;z-index:3;overflow:auto;background:var(--surface)}
+.sh-hud{position:fixed;z-index:2;top:env(safe-area-inset-top);left:calc(4px + env(safe-area-inset-left));right:calc(4px + env(safe-area-inset-right));color:var(--on-surface)}
+.sh-hud .lm-topbar{gap:var(--space-2)}
+.sh-hud .lm-ibtn,.sh-hud h1{background:var(--surface-container-high);color:var(--on-surface)}
+.sh-hud .lm-topbar h1{flex:0 1 auto;margin-right:auto;line-height:48px;padding:0 var(--space-4);border-radius:var(--radius-full)}
+.sh-hud h1:empty{visibility:hidden}
+.sh-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.sh-fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+.sh-lock,.sh-lock body{overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sh-toast{position:fixed;z-index:12;top:calc(var(--size-topbar) + env(safe-area-inset-top));left:var(--space-4);right:var(--space-4);max-width:var(--size-dialog-max);min-height:48px;margin:0 auto;pointer-events:none}
