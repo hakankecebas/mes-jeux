@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tape-taupe">
+<meta name="theme-color" content="#5cb85c">
+<title>Tape-taupe</title>
+<meta name="claude:search" content="Jeu de réflexes sur téléphone en deux modes. Les taupes : trente secondes pour taper les taupes qui sortent de leurs trous dans un pré, sans toucher les hérissons, avec des taupes dorées bonus et un rythme qui accélère. L'éclair : un test de temps de réaction où l'on touche l'écran dès qu'il passe au vert, mesuré en millisecondes. Style tape-taupe de fête foraine."><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--grass:#5cb85c;--grass2:#4ea84e;--ink:#1f2d1f;--acc:#ff6b3d;--dirt:#4a2e1c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--grass);color:var(--ink);font:18px/1.4 'Baloo 2',system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:4px solid #fff;outline-offset:4px}
+.scr{position:fixed;inset:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.scr[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#home{display:grid;align-content:center;justify-items:center;gap:16px;padding:24px;text-align:center;background:var(--grass) radial-gradient(circle at 20% 15%,rgb(255 255 255/.12) 0 2px,transparent 3px) 0 0/26px 26px}
+#home h1{margin:0;font-size:clamp(44px,13vw,64px);line-height:1;font-weight:800;color:#fff;text-shadow:0 4px 0 var(--grass2)}
+.hero{width:min(60vw,240px)}
+.modes{display:grid;gap:14px;width:min(100%,380px)}
+.mode{display:flex;align-items:center;gap:14px;text-align:left;min-height:88px;border:0;border-radius:24px;padding:12px 18px;background:#fff;box-shadow:0 6px 0 rgb(0 0 0/.15)}
+.mode:active{transform:translateY(4px);box-shadow:0 2px 0 rgb(0 0 0/.15)}
+.mode .ic{flex:0 0 56px;height:56px;border-radius:16px;display:grid;place-items:center}
+.mode b{display:block;font-size:22px;line-height:1.1}
+.mode small{color:#56665a;font-size:15px}
+.rec{color:#fff;font-weight:600;margin:0;opacity:.9}
+</style>
+<section id="home" class="scr">
+  <svg class="hero" viewBox="0 0 200 150" aria-hidden="true"><ellipse cx="100" cy="128" rx="86" ry="18" fill="#4a2e1c"/><path d="M50 128V78a50 50 0 0 1 100 0v50z" fill="#8a5a3c"/><ellipse cx="100" cy="100" rx="30" ry="22" fill="#d8a77c"/><circle cx="80" cy="72" r="8" fill="#1f2d1f"/><circle cx="120" cy="72" r="8" fill="#1f2d1f"/><circle cx="82" cy="70" r="2.5" fill="#fff"/><circle cx="122" cy="70" r="2.5" fill="#fff"/><ellipse cx="100" cy="88" rx="10" ry="7" fill="#ff8fa3"/><path d="M92 102h16v10H92z" fill="#fff"/><path d="M100 102v10" stroke="#d8a77c" stroke-width="2"/><ellipse cx="100" cy="128" rx="86" ry="18" fill="none" stroke="#2f1c10" stroke-width="4"/></svg>
+  <h1>Tape-taupe</h1>
+  <div class="modes">
+    <button class="mode" id="m1"><span class="ic" style="background:#8a5a3c"><svg viewBox="0 0 40 40" width="34"><path d="M8 34V20a12 12 0 0 1 24 0v14z" fill="#d8a77c"/><circle cx="16" cy="19" r="2.6" fill="#1f2d1f"/><circle cx="24" cy="19" r="2.6" fill="#1f2d1f"/><ellipse cx="20" cy="25" rx="3.5" ry="2.5" fill="#ff8fa3"/></svg></span><span><b>Les taupes</b><small>30 secondes, tape les taupes, pas les hérissons !</small></span></button>
+    <button class="mode" id="m2"><span class="ic" style="background:#ffcf2e"><svg viewBox="0 0 40 40" width="30"><path d="M23 3L8 23h11l-3 14 16-21H21z" fill="#1f2d1f"/></svg></span><span><b>L'éclair</b><small>Touche dès que ça passe au vert. Quel est ton temps ?</small></span></button>
+  </div>
+  <p class="rec" id="recs"></p>
+</section>
+<style>
+#mole{display:grid;grid-template-rows:auto 1fr auto;background:var(--grass)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px 0}
+.pill{background:rgb(0 0 0/.18);color:#fff;border-radius:99px;padding:4px 14px;font-weight:800;font-size:22px;min-width:84px;text-align:center}
+.pill.t.low{background:#e63946}
+.back{border:0;background:rgb(255 255 255/.85);border-radius:99px;min-height:44px;padding:0 16px;font-weight:600}
+.field{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6vmin 4vmin;align-content:center;padding:4vmin 6vmin;max-width:560px;width:100%;margin:0 auto}
+.hole{position:relative;aspect-ratio:1/1.05;overflow:hidden;border-radius:0 0 50% 50%/0 0 22% 22%}
+.hole::after{content:'';position:absolute;left:0;right:0;bottom:0;height:26%;background:radial-gradient(ellipse at 50% 30%,#2f1c10 0 55%,var(--dirt) 56% 70%,transparent 71%);z-index:2;pointer-events:none}
+.hole::before{content:'';position:absolute;left:0;right:0;bottom:6%;height:24%;background:radial-gradient(ellipse at 50% 50%,#1a0f08 0 62%,transparent 63%);z-index:0}
+.cr{position:absolute;left:10%;right:10%;bottom:12%;height:92%;border:0;padding:0;background:none;transform:translateY(105%);transition:transform .12s ease-out;z-index:1}
+.cr.up{transform:translateY(0)}
+.cr.hit{transform:translateY(105%) scale(.9);transition:transform .18s ease-in}
+.cr svg{width:100%;height:100%;display:block}
+.pop{position:absolute;left:50%;top:10%;translate:-50% 0;font-weight:800;font-size:28px;color:#fff;text-shadow:0 3px 0 rgb(0 0 0/.25);pointer-events:none;z-index:3;animation:up .7s forwards}
+.pop.bad{color:#ffd1d1}
+@keyframes up{to{transform:translateY(-50px);opacity:0}}
+.combo{text-align:center;color:#fff;font-weight:800;font-size:20px;min-height:40px;padding-bottom:10px;opacity:.95}
+body.flash #mole{animation:fl .35s}
+@keyframes fl{30%{background:#e63946}}
+</style>
+<section id="mole" class="scr" hidden>
+  <div class="top"><button class="back" data-home>‹ Menu</button><span class="pill" id="sc">0</span><span class="pill t" id="tm">30</span></div>
+  <div class="field" id="field"></div>
+  <div class="combo" id="combo"></div>
+</section>
+<style>
+#flash{display:grid;place-items:center;text-align:center;padding:24px;color:#fff;transition:background .05s}
+#flash.wait{background:#d62839}#flash.go{background:#2bb24c}#flash.info{background:#2a6fdb}
+#flash h2{margin:0;font-size:clamp(40px,12vw,64px);line-height:1.05;font-weight:800}
+#flash p{margin:8px 0 0;font-size:20px;opacity:.95}
+.tries{display:flex;gap:8px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.tries span{background:rgb(255 255 255/.22);border-radius:12px;padding:2px 10px;font-weight:600;min-width:64px}
+#flash .back{position:absolute;top:calc(10px + env(safe-area-inset-top));left:16px;color:var(--ink)}
+</style>
+<section id="flash" class="scr info" hidden>
+  <button class="back" data-home>‹ Menu</button>
+  <div><h2 id="fh">Touche pour commencer</h2><p id="fp">5 essais. Touche dès que l'écran devient vert.</p><div class="tries" id="tries"></div></div>
+</section>
+<style>
+#over{display:grid;place-items:center;padding:24px;background:rgb(31 45 31/.55);z-index:5}
+.card{background:#fff;border-radius:30px;padding:24px;width:min(360px,100%);text-align:center;box-shadow:0 8px 0 rgb(0 0 0/.2)}
+.card h2{margin:0;font-size:24px}
+.card .big{font-size:68px;font-weight:800;line-height:1;color:var(--acc);margin:8px 0 2px}
+.card p{margin:4px 0;color:#56665a}
+.btn{display:block;width:100%;min-height:56px;margin-top:14px;border:0;border-radius:18px;background:var(--acc);color:#fff;font-weight:800;font-size:21px;box-shadow:0 5px 0 #c94a22}
+.btn.g{background:#eef3ee;color:var(--ink);box-shadow:0 5px 0 #cfd8cf}
+</style>
+<section id="over" class="scr" hidden><div class="card"><h2 id="oh">Temps écoulé !</h2><div class="big" id="ob">0</div><p id="op"></p><button class="btn" id="oa">Rejouer</button><button class="btn g" data-home>Menu</button></div></section>
+<script>
+{
+const $=id=>document.getElementById(id);
+const KS='taupe-records';
+let rec={mole:0,flash:0};try{rec=Object.assign(rec,JSON.parse(localStorage.getItem(KS))||{})}catch(e){}
+const saveRec=()=>{try{localStorage.setItem(KS,JSON.stringify(rec))}catch(e){}};
+let actx=null;
+const audio=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}};
+function tone(f1,f2,d,type='square',v=.08){if(!actx)return;try{const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d)}catch(e){}}
+function show(id){for(const s of document.querySelectorAll('.scr'))s.hidden=s.id!==id}
+function home(){stopMole();clearTimeout(fl.t);show('home');
+  $('recs').textContent=[rec.mole?`Record taupes : ${rec.mole}`:'',rec.flash?`Meilleur éclair : ${rec.flash} ms`:''].filter(Boolean).join(' · ')}
+document.addEventListener('click',e=>{if(e.target.closest('[data-home]'))home()});
+
+const MOLE='<svg viewBox="0 0 100 110" aria-hidden="true"><path d="M8 110V52a42 42 0 0 1 84 0v58z" fill="#8a5a3c"/><ellipse cx="50" cy="78" rx="26" ry="20" fill="#d8a77c"/><circle cx="33" cy="48" r="7" fill="#1f2d1f"/><circle cx="67" cy="48" r="7" fill="#1f2d1f"/><circle cx="35" cy="46" r="2.2" fill="#fff"/><circle cx="69" cy="46" r="2.2" fill="#fff"/><ellipse cx="50" cy="64" rx="9" ry="6.5" fill="#ff8fa3"/><path d="M43 78h14v9H43z" fill="#fff"/><path d="M50 78v9" stroke="#d8a77c" stroke-width="2"/><path d="M8 96c-6 2-8 8-6 14h16zM92 96c6 2 8 8 6 14H82z" fill="#d8a77c"/></svg>';
+const GOLD=MOLE.replace(/#8a5a3c/g,'#f4b400').replace(/#d8a77c/g,'#ffe08a').replace('</svg>','<path d="M30 14l6 10 14-14 14 14 6-10 4 22H26z" fill="#ff6b3d"/></svg>');
+const HOG='<svg viewBox="0 0 100 110" aria-hidden="true"><g fill="#5a4636"><path d="M10 110V60L2 50l14 0-4-14 14 6 2-16 12 10 10-14 10 14 12-10 2 16 14-6-4 14 14 0-8 10v50z"/></g><path d="M22 110V68a28 26 0 0 1 56 0v42z" fill="#e8c9a0"/><circle cx="38" cy="66" r="6" fill="#1f2d1f"/><circle cx="62" cy="66" r="6" fill="#1f2d1f"/><path d="M33 58l10 4M67 58l-10 4" stroke="#1f2d1f" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="80" r="6" fill="#1f2d1f"/><path d="M40 94q10-6 20 0" stroke="#1f2d1f" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+
+const M={on:false};
+function buildField(){$('field').innerHTML=Array.from({length:9},(_,i)=>`<div class="hole"><button class="cr" data-i="${i}" aria-label="Trou ${i+1}" tabindex="-1"></button></div>`).join('')}
+function startMole(){
+  audio();show('mole');buildField();
+  Object.assign(M,{on:true,score:0,combo:0,start:performance.now(),dur:30000,holes:Array(9).fill(null),next:0,raf:0});
+  $('sc').textContent='0';$('combo').textContent='';
+  M.raf=requestAnimationFrame(moleLoop);
+}
+function stopMole(){M.on=false;cancelAnimationFrame(M.raf)}
+function moleLoop(t){
+  if(!M.on)return;
+  const el=t-M.start,left=Math.max(0,M.dur-el),p=el/M.dur;
+  $('tm').textContent=Math.ceil(left/1000);$('tm').classList.toggle('low',left<=5000);
+  const btns=$('field').children;
+  for(let i=0;i<9;i++){const h=M.holes[i];if(h&&t>h.until){hide(i,btns[i].firstChild);if(h.k==='m'||h.k==='g')M.combo=0,$('combo').textContent=''}}
+  if(t>=M.next&&left>400){
+    const free=M.holes.map((h,i)=>h?-1:i).filter(i=>i>=0);
+    const many=p>.5&&Math.random()<.35?2:1;
+    for(let n=0;n<many&&free.length;n++){
+      const i=free.splice(Math.floor(Math.random()*free.length),1)[0];
+      const r=Math.random(),k=r<.08?'g':r<.08+Math.min(.12+p*.18,.3)?'h':'m';
+      const life=(1150-p*600)*(k==='g'?.7:1);
+      M.holes[i]={k,until:t+life};
+      const b=btns[i].firstChild;b.innerHTML=k==='g'?GOLD:k==='h'?HOG:MOLE;b.className='cr up';b.setAttribute('aria-label',k==='h'?'Hérisson':'Taupe');
+    }
+    M.next=t+(820-p*480)*(0.75+Math.random()*.5);
+  }
+  if(left<=0)return endMole();
+  M.raf=requestAnimationFrame(moleLoop);
+}
+function hide(i,b){M.holes[i]=null;b.className='cr'}
+function popText(i,txt,bad){const h=$('field').children[i];const s=document.createElement('span');s.className='pop'+(bad?' bad':'');s.textContent=txt;h.appendChild(s);setTimeout(()=>s.remove(),700)}
+$('field').addEventListener('pointerdown',e=>{
+  const b=e.target.closest('.cr');if(!b||!M.on)return;e.preventDefault();
+  const i=+b.dataset.i,h=M.holes[i];if(!h)return;
+  M.holes[i]=null;b.className='cr hit';
+  if(h.k==='h'){M.score=Math.max(0,M.score-3);M.combo=0;popText(i,'-3',true);tone(200,80,.25,'sawtooth',.1);document.body.classList.remove('flash');void document.body.offsetWidth;document.body.classList.add('flash');$('combo').textContent='Aïe, un hérisson !'}
+  else{M.combo++;const bonus=M.combo>=10?3:M.combo>=5?2:1;const pts=(h.k==='g'?5:1)*bonus;M.score+=pts;popText(i,'+'+pts);tone(h.k==='g'?900:520,h.k==='g'?1800:260,.1);
+    $('combo').textContent=M.combo>=3?`Combo ×${M.combo}${bonus>1?' · points ×'+bonus:''}`:''}
+  $('sc').textContent=M.score;
+});
+function endMole(){
+  stopMole();const s=M.score,nr=s>rec.mole;if(nr){rec.mole=s;saveRec()}
+  for(const b of $('field').querySelectorAll('.cr'))b.className='cr';
+  tone(660,220,.6,'triangle',.12);
+  $('oh').textContent='Temps écoulé !';$('ob').textContent=s;$('op').textContent=nr?'Nouveau record !':`Record : ${rec.mole}`;
+  $('oa').onclick=startMole;$('over').hidden=false;
+}
+
+const fl={t:0,state:'info',tries:[],go:0};
+function startFlash(){audio();show('flash');Object.assign(fl,{state:'info',tries:[]});setF('info','Touche pour commencer',"5 essais. Touche dès que l'écran devient vert.");drawTries()}
+function setF(cls,h,p){$('flash').className='scr '+cls;$('fh').textContent=h;$('fp').textContent=p}
+function drawTries(){$('tries').innerHTML=fl.tries.map(x=>`<span>${x} ms</span>`).join('')}
+function arm(){fl.state='wait';setF('wait','Attends…','Pas encore !');clearTimeout(fl.t);fl.t=setTimeout(()=>{fl.state='go';fl.go=performance.now();setF('go','Touche !','');tone(880,880,.08,'sine',.12)},1200+Math.random()*2800)}
+$('flash').addEventListener('pointerdown',e=>{
+  if(e.target.closest('[data-home]'))return;e.preventDefault();
+  if(fl.state==='info'||fl.state==='res'){arm();return}
+  if(fl.state==='wait'){clearTimeout(fl.t);fl.state='res';tone(160,90,.3,'sawtooth',.1);setF('info','Trop tôt !','Touche pour réessayer.');return}
+  if(fl.state==='go'){
+    const ms=Math.round(performance.now()-fl.go);fl.tries.push(ms);drawTries();
+    if(fl.tries.length>=5){
+      const avg=Math.round(fl.tries.reduce((a,b)=>a+b,0)/fl.tries.length),nr=!rec.flash||avg<rec.flash;if(nr){rec.flash=avg;saveRec()}
+      fl.state='done';setF('info','','');
+      $('oh').textContent='Ta moyenne';$('ob').textContent=avg+' ms';
+      $('op').textContent=(avg<220?'Réflexes de pilote !':avg<280?'Très rapide !':avg<350?'Bien joué !':'Continue de t\'entraîner !')+(nr?' Nouveau record !':` Record : ${rec.flash} ms`);
+      $('oa').onclick=()=>{$('over').hidden=true;startFlash()};$('over').hidden=false;
+    }else{fl.state='res';setF('info',ms+' ms',`Essai ${fl.tries.length} sur 5. Touche pour continuer.`)}
+  }
+});
+$('m1').onclick=startMole;$('m2').onclick=startFlash;
+$('oa').addEventListener('click',()=>{$('over').hidden=true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(M.on)endMole();if(fl.state==='wait'){clearTimeout(fl.t);fl.state='res';setF('info','Pause','Touche pour reprendre.')}}});
+window.claude?.hot?.snapshot?.(()=>({rec}));
+home();
+}
+</script>
+<a id="mj-back" href="./" aria-label="Revenir au menu des jeux">‹ Menu</a><style>#mj-back{position:fixed;left:calc(10px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));z-index:99999;min-height:40px;display:flex;align-items:center;padding:0 14px;border-radius:99px;background:rgb(0 0 0/.45);color:#fff;font:600 14px system-ui,sans-serif;text-decoration:none;-webkit-tap-highlight-color:transparent}</style><script>{const b=document.getElementById('mj-back');let t=0;b.addEventListener('click',e=>{if(Date.now()-t<2500)return;e.preventDefault();t=Date.now();b.textContent='Touche encore pour quitter';setTimeout(()=>{if(Date.now()-t>=2400)b.textContent='‹ Menu'},2500)})}</script><script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+</body>
+</html>
