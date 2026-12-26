@@ -23,6 +23,16 @@
     help: '<circle cx="12" cy="12" r="9"/><path d="M9.4 9.5A2.6 2.6 0 1 1 12.8 11.97"/><path d="M12.8 12L12 14"/><circle class="lm-fill" cx="12" cy="17" r="1.2"/>',
     settings: '<path d="M4 7H20"/><path d="M4 17H20"/><circle class="lm-fill" cx="9" cy="7" r="3"/><circle class="lm-fill" cx="15" cy="17" r="3"/>',
     lock: '<path d="M8 9A4 4 0 0 1 16 9"/><path d="M8 9V11"/><path d="M16 9V11"/><rect class="lm-fill" x="6" y="11" width="12" height="9"/>',
+    phone: '<rect x="6.5" y="3" width="11" height="18" rx="2.5"/><path d="M11 17.5H13"/>',
+    car: '<path d="M4 16.5V12.5L6.2 7.5H17.8L20 12.5V16.5Z"/><path d="M4.5 12.5H19.5"/><path d="M7 17V19"/><path d="M17 17V19"/>',
+    taxi: '<path d="M4 17V13L6.2 8.5H17.8L20 13V17Z"/><path d="M4.5 13H19.5"/><path d="M7 17.5V19.5"/><path d="M17 17.5V19.5"/><path d="M9.5 8.5V5H14.5V8.5"/>',
+    boat: '<path d="M3.5 15H20.5L17.5 20H6.5Z"/><path d="M11.5 15V4L18 11.5H11.5"/>',
+    tool: '<path d="M14.5 9.5L5 19"/><path d="M19.8 7.2A4.6 4.6 0 1 1 16.8 4.2L14.5 6.8L17.2 9.5Z"/>',
+    pizza: '<path d="M4 6.5Q12 2.5 20 6.5L12 21Z"/><path d="M5.8 9.7Q12 6.8 18.2 9.7"/><circle class="lm-fill" cx="12" cy="13" r="1.3"/>',
+    person: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20Q5 14.5 12 14.5T19.5 20"/>',
+    home: '<path d="M4 11L12 4L20 11"/><path d="M6 10V20H18V10"/><path d="M10.5 20V15H13.5V20"/>',
+    map: '<path d="M12 21Q5.5 14 5.5 9.5A6.5 6.5 0 0 1 18.5 9.5Q18.5 14 12 21Z"/><circle cx="12" cy="9.5" r="2.2"/>',
+    radio: '<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M7 9L16 4"/><circle cx="9" cy="14.5" r="2.2"/><path d="M14.5 13H17"/><path d="M14.5 16H17"/>',
     star: `<polygon class="lm-star-on" points="${P}"/>`,
     starOutline: `<polygon class="lm-star-off" points="${P}"/>`
   };
