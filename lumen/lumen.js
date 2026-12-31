@@ -38,6 +38,14 @@
     home: '<path d="M4 11L12 4L20 11"/><path d="M6 10V20H18V10"/><path d="M10.5 20V15H13.5V20"/>',
     map: '<path d="M12 21Q5.5 14 5.5 9.5A6.5 6.5 0 0 1 18.5 9.5Q18.5 14 12 21Z"/><circle cx="12" cy="9.5" r="2.2"/>',
     radio: '<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M7 9L16 4"/><circle cx="9" cy="14.5" r="2.2"/><path d="M14.5 13H17"/><path d="M14.5 16H17"/>',
+    pause: '<path d="M9 5.5V18.5"/><path d="M15 5.5V18.5"/>',
+    check: '<path d="M5 12.5L10 17.5L19 7"/>',
+    coin: '<circle cx="12" cy="12" r="9"/><polygon class="lm-fill" stroke="none" points="12.00,7.40 13.18,10.38 16.37,10.58 13.90,12.62 14.70,15.72 12.00,14.00 9.30,15.72 10.10,12.62 7.63,10.58 10.82,10.38"/>',
+    plane: '<path d="M12 2.5L14 9.5L21.5 14V16.500L14 14.5L13.500 18.500L16 21H8L10.500 18.500L10 14.5L2.500 16.500V14L10 9.5Z"/>',
+    speed: '<path d="M5 6L11 12L5 18"/><path d="M13 6L19 12L13 18"/>',
+    turn: '<path d="M6 20V11A5.500 5.500 0 0 1 17 11V18"/><path d="M13 14.5L17 18.500L21 14.5"/>',
+    flare: '<path d="M12.500 2.500C13 7 18.500 9.500 18.500 14.800A6.500 6.500 0 0 1 5.500 14.800C5.500 12 7 10.300 8.300 8.800C8.700 10.800 9.500 11.500 10.500 11.700C11.800 9 11.300 5.500 12.500 2.500Z"/>',
+    magnet: '<path d="M5 4V12A7 7 0 0 0 19 12V4H15V12A3 3 0 0 1 9 12V4Z"/><path d="M5 8H9"/><path d="M15 8H19"/>',
     star: `<polygon class="lm-star-on" points="${P}"/>`,
     starOutline: `<polygon class="lm-star-off" points="${P}"/>`
   };
