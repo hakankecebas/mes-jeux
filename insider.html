@@ -31,10 +31,17 @@ transports:['Transports','Vélo Trottinette Train Métro Bateau Sous-marin Avion
 loisirs:['Loisirs','Théâtre Guitare Violon Échecs Piano Karaoké Concert Puzzle Bowling Billard Peinture Dessin Lecture Pique-nique Barbecue Cirque Magie Danse Photographie Tricot Jardinage Pêche Origami Camping Cuisine'],
 nature:['Nature','Soleil Lune Rivière Lac Neige Grêle Volcan Montagne Désert Arc-en-ciel Orage Tempête Rose Tulipe Sapin Chêne Étoile Océan Cascade Forêt Île Glacier Arbre Nuage Tornade'],
 maison:['Maison','Canapé Fauteuil Douche Baignoire Four Micro-ondes Lit Hamac Frigo Escalier Ascenseur Balcon Cave Grenier Rideau Tapis Lave-linge Cheminée Radiateur Garage Piscine Boîte_aux_lettres Aspirateur Grille-pain Horloge'],
-noel:['Noël','Père_Noël Bonhomme_de_neige Bûche Guirlande Renne Lutin Cadeau Traîneau Chaussette Réveillon Sapin_de_Noël Étoile_filante Vin_chaud Crèche Calendrier_de_l\'Avent']
+noel:['Noël','Père_Noël Bonhomme_de_neige Bûche Guirlande Renne Lutin Cadeau Traîneau Chaussette Réveillon Sapin_de_Noël Étoile_filante Vin_chaud Crèche Calendrier_de_l\'Avent'],
+manga:['Manga','One_Piece Naruto Dragon_Ball Bleach Death_Note L\'Attaque_des_Titans Demon_Slayer Jujutsu_Kaisen My_Hero_Academia Hunter_x_Hunter Fullmetal_Alchemist One_Punch_Man Tokyo_Ghoul Fairy_Tail Black_Clover Chainsaw_Man Spy_x_Family Haikyu Blue_Lock Slam_Dunk Kuroko\'s_Basket Captain_Tsubasa Détective_Conan Sailor_Moon Nicky_Larson Ken_le_Survivant Les_Chevaliers_du_Zodiaque GTO Berserk Vinland_Saga Vagabond Monster Akira JoJo\'s_Bizarre_Adventure Dr._Stone The_Promised_Neverland Food_Wars Nana Fruits_Basket Yu-Gi-Oh'],
+persomanga:['Persos de manga','Luffy Zoro Nami Sanji Chopper Shanks Ace Naruto Sasuke Sakura Kakashi Itachi Madara Gaara Son_Goku Vegeta Piccolo Freezer Krilin Tortue_Géniale Ichigo Light_Yagami L Ryuk Eren Mikasa Livaï Tanjiro Nezuko Gojo Sukuna Deku All_Might Gon Kirua Hisoka Edward_Elric Saitama Anya Conan'],
+cinema:['Cinéma','Titanic Avatar Star_Wars Harry_Potter Le_Seigneur_des_Anneaux Matrix Inception Interstellar Gladiator Jurassic_Park Les_Dents_de_la_mer E.T. Retour_vers_le_futur Indiana_Jones Terminator Alien Rocky Le_Parrain Scarface Pulp_Fiction Forrest_Gump Joker Batman Spider-Man Avengers James_Bond Mission_Impossible Fast_and_Furious Pirates_des_Caraïbes Le_Roi_lion La_Reine_des_neiges Toy_Story Shrek Intouchables Astérix_et_Obélix Taxi Le_Dîner_de_cons Les_Visiteurs Bienvenue_chez_les_Ch\'tis Maman,_j\'ai_raté_l\'avion'],
+series:['Séries','Breaking_Bad Game_of_Thrones Stranger_Things Friends La_Casa_de_Papel Squid_Game The_Walking_Dead Prison_Break Peaky_Blinders Vikings Narcos Lost Dexter Dr_House Grey\'s_Anatomy The_Office How_I_Met_Your_Mother The_Big_Bang_Theory Malcolm Les_Simpson South_Park Rick_et_Morty Black_Mirror Sherlock Lupin Le_Bureau_des_légendes Kaamelott Dix_pour_cent Plus_belle_la_vie H Mercredi The_Witcher The_Mandalorian The_Last_of_Us The_Boys Chernobyl Les_Experts Desperate_Housewives Gossip_Girl Euphoria'],
+cultureg:['Culture G','Tour_Eiffel Pyramides_d\'Égypte Statue_de_la_Liberté Grande_Muraille_de_Chine Colisée Taj_Mahal La_Joconde Mont_Everest Amazone Sahara Révolution_française Moyen_Âge Préhistoire Empire_romain Mur_de_Berlin Napoléon Jules_César Cléopâtre Louis_XIV Jeanne_d\'Arc Christophe_Colomb Léonard_de_Vinci Albert_Einstein Marie_Curie Mozart Victor_Hugo Molière Picasso Gravité Système_solaire Big_Bang Dinosaure ADN Photosynthèse Alphabet Imprimerie Électricité Jeux_olympiques Prix_Nobel Union_européenne'],
+jeuxvideo:['Jeux vidéo','Mario Zelda Pokémon Minecraft Fortnite GTA Call_of_Duty FIFA Tetris Pac-Man Sonic Among_Us Roblox League_of_Legends Counter-Strike Valorant Overwatch World_of_Warcraft Assassin\'s_Creed Red_Dead_Redemption The_Witcher Elden_Ring Dark_Souls God_of_War Uncharted The_Last_of_Us Resident_Evil Tomb_Raider Street_Fighter Mortal_Kombat Tekken Super_Smash_Bros Mario_Kart Animal_Crossing Les_Sims Rocket_League Clash_Royale Candy_Crush Space_Invaders Donkey_Kong']
 };
 const P={};for(const k in C)P[k]={n:C[k][0],w:[...new Set(C[k][1].split(' '))].map(x=>x.replace(/_/g,' '))};
 const KEY='insider-v1';
+const OLD=Object.keys(P).slice(0,11);
 const app=document.getElementById('app');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ROLE={m:{n:'Maître',c:'yellow'},i:{n:'Insider',c:'red'},c:{n:'Joueur',c:'blue'}};
@@ -45,8 +52,10 @@ const TIMES=[3,4,5,6,8];
 let S,timer=null,actx=null;
 
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({players:S.players,min:S.min,cats:S.cats,used:S.used}))}catch(e){}}
-function fresh(d){return {scr:'setup',players:Array.isArray(d.players)?d.players:[],min:d.min||5,cats:(d.cats||Object.keys(P)).filter(k=>P[k]),used:d.used||[],r:null,dlg:null,focus:false}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({players:S.players,min:S.min,cats:S.cats,known:Object.keys(P),used:S.used}))}catch(e){}}
+// Nouvelles catégories : actives d'office si toutes celles déjà connues l'étaient.
+function initCats(d){const all=Object.keys(P),kn=d.known||OLD;return !d.cats||kn.every(k=>d.cats.includes(k))?all:d.cats.filter(k=>P[k])}
+function fresh(d){return {scr:'setup',players:Array.isArray(d.players)?d.players:[],min:d.min||5,cats:initCats(d),used:d.used||[],r:null,dlg:null,focus:false}}
 function why(){
   const n=S.players.length;
   if(n<4)return `Encore ${4-n} joueur${4-n>1?'s':''} pour jouer`;
