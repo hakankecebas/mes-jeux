@@ -27,7 +27,7 @@
 {
 const L=window.Lumen,$=id=>document.getElementById(id),app=$('app');
 L.opt.help=`<p>Amène la bille jusqu’à l’étoile. Ce que tu dessines devient un objet, avec du poids.</p>
-<h3>Jouer</h3><ul><li>Dessine avec le doigt, puis touche Lancer.</li><li>Raté ? Touche Arrêter, change ton dessin et relance.</li><li>Tu peux aussi dessiner pendant que tout bouge.</li><li>Un trait ne traverse ni les murs, ni les autres traits.</li></ul>
+<h3>Jouer</h3><ul><li>Dessine avec le doigt. Tout démarre quand tu le lèves.</li><li>Tu peux encore dessiner pendant que tout bouge.</li><li>Raté ou bloqué ? Recommence : ton essai reste affiché en gris, pour t’aider à faire mieux.</li><li>Un trait ne traverse ni les murs, ni les autres traits.</li></ul>
 <h3>Les objets</h3><ul><li>Piques : la bille ne doit pas les toucher.</li><li>Caisses : elles bougent et se poussent.</li><li>Bouton vert : un objet posé dessus ouvre la porte rayée.</li><li>Clou : il tient ton trait, qui tourne autour. Avec deux clous, il ne bouge plus.</li><li>Ressort : il renvoie ce qui tombe.</li><li>Flèches : le vent pousse la bille et tes dessins.</li><li>Zone hachurée : impossible d’y dessiner.</li></ul>
 <h3>Étoiles</h3><ul><li>Moins tu utilises d’encre, plus tu gagnes d’étoiles.</li><li>L’indice montre une solution en pointillés, mais limite à 1 étoile.</li></ul>
 <h3>Son</h3><p>Rien ? Enlève le mode silencieux et monte le volume.</p>`;
@@ -48,8 +48,8 @@ const SIM=(()=>{
     if(L.o)box(L.o,'button');
     if(L.d){S.door=w.createBody();const[x,y,a,b]=L.d;S.door.createFixture({shape:new pl.Box(a/2,b/2,V(x+a/2,y+b/2),0),friction:.5,userData:'door'})}
     for(const[x,y,a,b]of L.c||[]){const c=w.createBody({type:'dynamic',position:V(x+a/2,y+b/2)});c.createFixture({shape:new pl.Box(a/2,b/2),density:.5,friction:.5,userData:'crate'});c.dim=[a,b];S.crates.push(c)}
-    const b=S.ball=w.createBody({type:'dynamic',position:V(...L.b),bullet:true,angularDamping:.8});
-    b.createFixture({shape:new pl.Circle(RB),density:1,friction:.5,restitution:.1,userData:'ball'});
+    const b=S.ball=w.createBody({type:'dynamic',position:V(...L.b),bullet:true,angularDamping:0});
+    b.createFixture({shape:new pl.Circle(RB),density:1,friction:.12,restitution:.15,userData:'ball'});
     w.on('begin-contact',c=>{const a=c.getFixtureA().getUserData(),d=c.getFixtureB().getUserData(),h=q=>a===q||d===q;if(h('ball')&&h('spike'))S.hit=true;if(h('spring'))S.ev.push('spring')});
     return S;
   }
@@ -70,7 +70,7 @@ const SIM=(()=>{
   function simp(p,e=.05){if(p.length<3)return p;let m=0,k=0;for(let i=1;i<p.length-1;i++){const d=seg(p[i],p[0],p[p.length-1]);if(d>m){m=d;k=i}}return m>e?[...simp(p.slice(0,k+1),e).slice(0,-1),...simp(p.slice(k),e)]:[p[0],p[p.length-1]]}
   function add(S,pts){
     const p=simp(pts);if(len(p)<.25)return null;
-    const o=p[0],b=S.w.createBody({type:'dynamic',position:V(o[0],o[1])}),q=p.map(a=>[a[0]-o[0],a[1]-o[1]]),m={density:1,friction:.6,restitution:.02,userData:'stroke'};
+    const o=p[0],b=S.w.createBody({type:'dynamic',position:V(o[0],o[1])}),q=p.map(a=>[a[0]-o[0],a[1]-o[1]]),m={density:2,friction:.2,restitution:.02,userData:'stroke'};
     for(let i=0;i<q.length;i++){
       b.createFixture({...m,shape:new pl.Circle(V(q[i][0],q[i][1]),RT)});
       if(i){const a=q[i-1],c=q[i],l=hyp(c[0]-a[0],c[1]-a[1]);if(l>.03)b.createFixture({...m,shape:new pl.Box(l/2,RT,V((a[0]+c[0])/2,(a[1]+c[1])/2),Math.atan2(c[1]-a[1],c[0]-a[0]))})}
@@ -94,33 +94,33 @@ const SIM=(()=>{
 /* ---- Niveaux. sol : solution vérifiée par simulation, montrée par l'indice. ---- */
 const LV=[
 /* 1. Premiers traits */
-{n:'Le pont',t:'Dessine un trait au-dessus du trou, puis touche Lancer.',w:[[0,5,4.5,1],[7.5,5,4.5,1]],g:[[0,6,3,6,0,7.5]],b:[.8,8],s:[10.5,6.6],sol:[[[6.85,11.73],[2.9,9.87]]]},
-{n:'Coup de pouce',t:'Ton trait tombe et a du poids. Il peut pousser.',w:[[.5,5,11,1]],b:[4,6.5],s:[10,6.6],sol:[[[2.4,11],[3.9,10]]]},
-{n:'Toboggan',t:'Appuie ton trait sur deux bords.',w:[[0,11,3,.6],[9.2,2.6,2.8,.8],[0,1.6,12,.6]],g:[[0,11.6,3,11.6,0,12.4]],k:[[0,2.2,9.2]],b:[.8,12.9],s:[11,4],sol:[[[6.03,10.35],[7.26,10.63],[10.41,6.99]]]},
-{n:'La marche',t:'Trop haut pour la bille ? Fais-lui une rampe.',w:[[0,4,12,1],[7,5,5,1.2]],g:[[0,5,4.5,5,0,8.5]],b:[.7,9],s:[10.5,6.8],sol:[[[7.02,8.63],[3.28,8.83]]]},
-{n:'Le frein',t:'La bille va trop vite. Arrête-la au bon endroit.',w:[[0,7,6.2,1],[7.5,7,2.5,1],[5.6,2,3,.6]],g:[[0,8,4.5,8,0,11.5]],b:[.7,12],s:[6.9,3.3],sol:[[[7.5,9],[8.5,9]]]},
-{n:'Par-dessus',t:'Un trait peut pousser, un autre peut guider.',w:[[.5,3,11,1],[5.5,4,1,3.2],[1.5,9,2,.5]],b:[2.5,10],s:[9.5,4.6],k:[[.5,4,5]],sol:[[[2.39,11.43],[1.9,12.8],[5,12.35]]]},
+{n:'Le pont',t:'Dessine un trait au-dessus du trou. Tout démarre quand tu lèves le doigt.',w:[[0,5,4.5,1],[7.5,5,4.5,1]],g:[[0,6,3,6,0,7.5]],b:[.8,8],s:[10.5,6.6],sol:[[[3.23,7.02],[7.56,6.53]]]},
+{n:'Coup de pouce',t:'Ton trait est lourd. Fais-le tomber à côté de la bille pour la pousser.',w:[[.5,5,11,1]],b:[4,6.5],s:[10,6.6],sol:[[[1.9999999999999998,7.4],[3.5,8]]]},
+{n:'Toboggan',t:'Appuie ton trait sur deux bords.',w:[[0,11,3,.6],[9.2,2.6,2.8,.8],[0,1.6,12,.6]],g:[[0,11.6,3,11.6,0,12.4]],k:[[0,2.2,9.2]],b:[.8,12.9],s:[11,4],sol:[[[6.71,12.97],[5.98,6.63]]]},
+{n:'La marche',t:'Trop haut pour la bille ? Fais-lui une rampe.',w:[[0,4,12,1],[7,5,5,1.2]],g:[[0,5,4.5,5,0,8.5]],b:[.7,9],s:[10.5,6.8],sol:[[[7.02,8.05],[2.76,8.74]]]},
+{n:'Le frein',t:'La bille va trop vite. Arrête-la au bon endroit.',w:[[0,7,6.2,1],[7.5,7,2.5,1],[5.6,2,3,.6]],g:[[0,8,4.5,8,0,11.5]],b:[.7,12],s:[6.9,3.3],sol:[[[7.3,9],[8.8,9]]]},
+{n:'Par-dessus',t:'Pousse la bille assez fort pour passer le mur.',w:[[.5,3,11,1],[5.5,4,1,3.2],[1.5,9,2,.5]],b:[2.5,10],s:[9.5,4.6],k:[[.5,4,5]],sol:[[[2.15,14.02],[2.12,14.12],[2.07,14.2],[1.96,14.23],[1.88,14.24],[1.78,14.2],[1.72,14.13],[1.7,14.02],[1.72,13.94],[1.78,13.83],[1.87,13.79],[1.97,13.79],[2.06,13.83],[2.11,13.93],[2.15,14.02]]]},
 /* 2. Le poids */
 {n:'Le bouton',t:'Un objet posé sur le bouton vert ouvre la porte.',w:[[0,4,12,1],[7,9,.5,7],[8.6,8,2.6,.5]],g:[[0,5,4.5,5,0,7.5]],d:[7,5,.5,4],o:[9.2,8.5,1.4,.25],b:[.8,8],s:[11,5.7],sol:[[[9.2,11],[10.6,11.2]]]},
-{n:'La bascule',t:'Un gros poids d’un côté, la bille s’envole de l’autre.',w:[[0,3,12,1]],g:[[5.3,4,6.7,4,6,5.2]],c:[[2.5,5.25,7,.3]],b:[3.2,6.1],s:[2.6,10],sol:[[[8.61,10.51],[8.55,10.68],[8.37,10.92],[8.1,11.08],[7.8,11.15],[7.56,11.03],[7.5,10.77],[7.56,10.7],[7.59,10.41],[7.54,10.08],[7.81,9.96],[8.09,9.99],[8.36,9.87],[8.28,10.39],[8.47,10.65]],[[1.63,5.87],[2.52,6.86]]]},
-{n:'La tour',t:'Fais tomber la tour du bon côté.',w:[[0,3,12,1]],c:[[3.5,4,1.4,2.4],[3.5,6.4,1.4,2.4]],k:[[5.4,4,2.6]],b:[4.2,9.35],s:[10.2,4.6],sol:[[[6.16,10.9],[3.69,10.64]]]},
-{n:'La roue',t:'Dessine un rond : il roule.',w:[[0,4,12,1],[0,8.2,4.6,.4],[7.6,10,4.4,.5]],g:[[4.6,5,11.9,5,11.9,8],[12,10.5,12,12,8.4,10.5]],z:[[0,5,4.6,3.2]],o:[.6,5,1.2,.25],d:[7.6,10.5,.35,2],b:[11,12.7],s:[6,8.9],sol:[[[7.85,7.47],[7.83,7.62],[7.78,7.76],[7.67,7.84],[7.54,7.86],[7.4,7.83],[7.28,7.76],[7.22,7.63],[7.22,7.48],[7.28,7.35],[7.38,7.28],[7.53,7.24],[7.68,7.28],[7.78,7.35],[7.85,7.47]]]},
-{n:'Tombé du ciel',t:'Pas d’encre dans la zone hachurée.',w:[[0,5,4,1],[8,5,4,1]],g:[[0,6,3,6,0,7.6]],z:[[3.2,2,5.6,8]],b:[.8,8.2],s:[10.5,6.6],sol:[[[5.53,14.75],[2.77,10.79]]]},
-{n:'La trappe',t:'Porte, poids, bille : dans le bon ordre.',w:[[0,3,12,1],[0,9,3,.5],[6,9,6,.5]],d:[3,9,3,.5],o:[1,4,1.4,.25],g:[[6.2,4,11.5,4,11.5,7],[12,9.5,12,11,8,9.5]],b:[11.2,11.5],s:[4.5,6.5],z:[[0,4,6,5]],sol:[[[9.92,7.04],[9.8,7.33],[9.58,7.53],[9.31,7.62],[8.98,7.6],[8.73,7.39],[8.58,7.17],[8.55,6.85],[8.67,6.57],[8.86,6.37],[9.16,6.26],[9.47,6.31],[9.72,6.48],[9.88,6.75],[9.92,7.04]]]},
+{n:'La bascule',t:'Un gros poids d’un côté, la bille s’envole de l’autre.',w:[[0,3,12,1]],g:[[5.3,4,6.7,4,6,5.2]],c:[[2.5,5.25,7,.3]],b:[3.2,6.1],s:[2.6,10],sol:[[[9.34,8.06],[9.28,8.33],[9.1,8.55],[8.86,8.67],[8.58,8.67],[8.34,8.55],[8.16,8.33],[8.1,8.06],[8.16,7.8],[8.34,7.58],[8.58,7.46],[8.86,7.46],[9.1,7.58],[9.28,7.8],[9.34,8.06]]]},
+{n:'La tour',t:'Fais tomber la tour du bon côté.',w:[[0,3,12,1]],c:[[3.5,4,1.4,2.4],[3.5,6.4,1.4,2.4]],k:[[5.4,4,2.6]],b:[4.2,9.35],s:[10.2,4.6],sol:[[[4.88,13.07],[3.43,11.31]]]},
+{n:'La roue',t:'Dessine un rond : il roule.',w:[[0,4,12,1],[0,8.2,4.6,.4],[7.6,10,4.4,.5]],g:[[4.6,5,11.9,5,11.9,8],[12,10.5,12,12,8.4,10.5]],z:[[0,5,4.6,3.2]],o:[.6,5,1.2,.25],d:[7.6,10.5,.35,2],b:[11,12.7],s:[6,8.9],sol:[[[9.82,9.12],[9.8,9.22],[9.73,9.3],[9.64,9.35],[9.53,9.35],[9.43,9.3],[9.37,9.22],[9.35,9.12],[9.37,9.02],[9.43,8.93],[9.53,8.89],[9.64,8.89],[9.73,8.93],[9.8,9.02],[9.82,9.12]]]},
+{n:'Tombé du ciel',t:'Pas d’encre dans la zone hachurée.',w:[[0,5,4,1],[8,5,4,1]],g:[[0,6,3,6,0,7.6]],z:[[3.2,2,5.6,8]],b:[.8,8.2],s:[10.5,6.6],sol:[[[3.27,10.91],[7.56,13.14]]]},
+{n:'La trappe',t:'Porte, poids, bille : dans le bon ordre.',w:[[0,3,12,1],[0,9,3,.5],[6,9,6,.5]],d:[3,9,3,.5],o:[1,4,1.4,.25],g:[[6.2,4,11.5,4,11.5,7],[12,9.5,12,11,8,9.5]],b:[11.2,11.5],s:[4.5,6.5],z:[[0,4,6,5]],sol:[[[9.18,6.78],[8.89,7.38],[8.81,7.9],[8.49,7.91],[8.31,8.13],[8.16,8.14],[7.44,8.03],[7.06,7.58],[7.19,7.06],[7.47,6.57],[7.44,6.59],[7.99,6.5],[8.59,6.2],[8.78,6.52],[9.13,6.69]]]},
 /* 3. Les clous */
-{n:'Deux clous',t:'Un trait qui passe sur deux clous ne bouge plus.',w:[[0,1,12,.6],[9.4,1.6,2.6,2]],k:[[0,1.6,9.4]],p:[[1.5,9.5],[7,6.5]],b:[2,14],s:[10.8,4.2],sol:[[[6.9,6.55],[1.55,9.41]]]},
-{n:'Un seul clou',t:'Sur un seul clou, le trait tourne.',w:[[0,1,12,.6],[8.6,1.6,3.4,2]],k:[[0,1.6,8.6]],p:[[5.5,8]],b:[6.3,14],s:[11,4.2],sol:[[[5.33,8.01],[4.4,9.32]]]},
-{n:'Le balancier',t:'Accroche un trait au clou et laisse-le tomber.',w:[[.5,4,11,.8],[1,9.8,4.8,.3]],p:[[6.5,11.5]],z:[[0,4.8,12,5]],b:[5,5.35],s:[1.6,5.4],sol:[[[6.84,10.8],[5.67,11.22]]]},
+{n:'Deux clous',t:'Un trait qui passe sur deux clous ne bouge plus.',w:[[0,1,12,.6],[9.4,1.6,2.6,2]],k:[[0,1.6,9.4]],p:[[1.5,9.5],[7,6.5]],b:[2,14],s:[10.8,4.2],sol:[[[1.67,9.35],[6.94,6.59]]]},
+{n:'Un seul clou',t:'Sur un seul clou, le trait tourne.',w:[[0,1,12,.6],[8.6,1.6,3.4,2]],k:[[0,1.6,8.6]],p:[[5.5,8]],b:[6.3,14],s:[11,4.2],sol:[[[4.85,9.21],[5.4,8.18]]]},
+{n:'Le balancier',t:'Accroche un trait au clou et laisse-le tomber.',w:[[.5,4,11,.8],[1,9.8,4.8,.3]],p:[[6.5,11.5]],z:[[0,4.8,12,5]],b:[5,5.35],s:[1.6,5.4],sol:[[[6.51,14.99],[6.3,15.3]]]},
 {n:'La barrière',t:'Vite, mais pas trop loin.',w:[[0,8,6,1],[7.3,8,.5,1],[5,2,4,.6]],g:[[0,9,4.5,9,0,12.5]],p:[[7.6,11],[7.6,10]],z:[[0,2.6,12,6.9],[0,9.5,6.7,6.5]],b:[.7,13],s:[6.7,3.3],sol:[[[7.449999999999999,11.2],[7.449999999999999,9.55]]]},
-{n:'Coup de marteau',t:'Le bouton est loin. Frappe-le.',w:[[0,4,1,5],[0,2,12,.6],[9.6,8,2.4,.5],[5.4,8,1.8,.5]],o:[1,6.6,.3,1.6],d:[7.2,8,2.4,.5],p:[[4,12]],z:[[0,2.6,7.2,7.8]],b:[8.4,9.05],s:[8.4,3.4],sol:[[[9.81,11.4],[7.44,14.13]]]},
-{n:'Zigzag',t:'Deux rampes, quatre clous.',w:[[0,1,12,.6],[0,1.6,3.4,1.4],[0,5.6,3.4,.4]],k:[[3.4,1.6,8.6],[0,6,3.4]],p:[[2,11.5],[7,10],[10,7.5],[5,5.2]],b:[2.4,14.5],s:[1.1,3.6],sol:[[[10.12,7.52],[4.84,5.1]],[[0.97,11.39],[2.92,11.77]]]},
+{n:'Coup de marteau',t:'Le bouton est loin. Frappe-le.',w:[[0,4,1,5],[0,2,12,.6],[9.6,8,2.4,.5],[5.4,8,1.8,.5]],o:[1,6.6,.3,1.6],d:[7.2,8,2.4,.5],p:[[4,12]],z:[[0,2.6,7.2,7.8]],b:[8.4,9.05],s:[8.4,3.4],sol:[[[5.52,10.84],[1.57,12.29]]]},
+{n:'Demi-tour',t:'Renvoie la bille vers la gauche.',w:[[0,1,12,.6],[0,1.6,3.4,1.4],[0,5.6,3.4,.4]],g:[[.8,12.1,6.6,10.2,6.6,9.8,.8,11.7]],k:[[3.4,1.6,8.6],[0,6,3.4]],p:[[10,7.5],[5,5.2]],b:[1.6,14],s:[1.1,3.6],sol:[[[10.23,7.51],[6.3,7.4]]]},
 /* 4. Vent et ressorts */
-{n:'Le ressort',t:'Le ressort violet renvoie tout ce qui tombe.',w:[[0,2,12,.6],[7.4,2.6,4.6,5.4]],r:[[1,2.6,2.4]],k:[[3.4,2.6,4]],b:[2.2,12.5],s:[10,8.6],sol:[[[1.14,12.78],[3.72,8.24]]]},
-{n:'L’ascenseur',t:'Le vent monte. Guide la sortie.',w:[[0,3,12,1],[7.5,4,4.5,7]],g:[[0,4,4,4,0,6]],f:[[4.8,4,2.6,9,0,30]],p:[[5,14.5],[8,15]],b:[.8,6.6],s:[10.5,11.6],sol:[[[5.3,13.3],[6.8,12.8]]]},
-{n:'Vent contraire',t:'Le vent repousse la bille. Aide-la à passer.',w:[[0,5,12,1]],g:[[0,6,4,6,0,9.5]],f:[[5.2,6,3.3,1.7,-24,0]],b:[.7,10.1],s:[11,6.6],sol:[[[9.28,7.23],[9.38,8.27],[3.72,11.08]]]},
-{n:'Rebond',t:'Par le ressort, ou autrement ?',w:[[0,2,12,.6],[0,9,2.6,.5],[8.6,2.6,3.4,5.6]],g:[[0,9.5,2.6,9.5,0,11.1]],r:[[3,2.6,2]],k:[[0,2.6,3],[5,2.6,3.6]],b:[.7,11.7],s:[10.6,8.8],sol:[[[8.65,9.22],[2.8,11.4]]]},
+{n:'Le ressort',t:'Le ressort violet renvoie tout ce qui tombe.',w:[[0,2,12,.6],[7.4,2.6,4.6,5.4]],r:[[1,2.6,2.4]],k:[[3.4,2.6,4]],b:[2.2,12.5],s:[10,8.6],sol:[[[1.5,11.7],[1.83,10.13]]]},
+{n:'L’ascenseur',t:'Le vent monte. Guide la sortie.',w:[[0,3,12,1],[7.5,4,4.5,7]],g:[[0,4,4,4,0,6]],f:[[4.8,4,2.6,9,0,30]],p:[[5,14.5],[8,15]],b:[.8,6.6],s:[10.5,11.6],sol:[[[5,11],[6.5,12]]]},
+{n:'Vent contraire',t:'Le vent repousse la bille. Aide-la à passer.',w:[[0,5,12,1]],g:[[0,6,4,6,0,9.5]],f:[[5.2,6,3.3,1.7,-24,0]],b:[.7,10.1],s:[11,6.6],sol:[[[1.65,13.18],[2.76,13.12],[2.01,13.31],[2.53,13.46],[1.58,13.95],[3.04,13.25]]]},
+{n:'Rebond',t:'Par le ressort, ou autrement ?',w:[[0,2,12,.6],[0,9,2.6,.5],[8.6,2.6,3.4,5.6]],g:[[0,9.5,2.6,9.5,0,11.1]],r:[[3,2.6,2]],k:[[0,2.6,3],[5,2.6,3.6]],b:[.7,11.7],s:[10.6,8.8],sol:[[[2.55,12.2],[8.97,10.86]]]},
 {n:'Le courant d’air',t:'Un rond roule bien sur une pente.',w:[[0,3,12,1],[10.2,4,1.8,8.5],[2.6,8.4,5,.4]],g:[[0,4,3.4,4,0,7.4]],f:[[8,4,2.2,9,0,30]],z:[[3,4,9,4.4],[2.6,8.8,9.4,7.2]],b:[5,4.55],s:[9,13],sol:[[[1.15,9],[1.12,9.15],[1.02,9.27],[0.88,9.34],[0.72,9.34],[0.58,9.27],[0.48,9.15],[0.45,9],[0.48,8.85],[0.58,8.73],[0.72,8.66],[0.88,8.66],[1.02,8.73],[1.12,8.85],[1.15,9]]]},
-{n:'Le grand saut',t:'Tout ce que tu sais, en une fois.',w:[[0,1,12,.6],[0,12,2.6,.5],[9.4,1.6,2.6,3],[7,7.4,2.2,.5]],g:[[0,12.5,2.6,12.5,0,13.4]],r:[[4.5,1.6,2]],k:[[0,1.6,4.5],[6.5,1.6,2.9]],p:[[3.6,10.5],[7.4,9.2]],o:[7.5,7.9,1,.25],d:[9.4,4.6,.35,7],b:[.7,14],s:[11,5.3],sol:[[[3.74,10.47],[7.26,9.17]]]}
+{n:'Le grand saut',t:'Tout ce que tu sais, en une fois.',w:[[0,1,12,.6],[0,12,2.6,.5],[9.4,1.6,2.6,3],[7,7.4,2.2,.5]],g:[[0,12.5,2.6,12.5,0,13.4]],r:[[4.5,1.6,2]],k:[[0,1.6,4.5],[6.5,1.6,2.9]],p:[[3.6,10.5],[7.4,9.2]],o:[7.5,7.9,1,.25],d:[9.4,4.6,.35,7],b:[.7,14],s:[11,5.3],sol:[[[7.32,9.11],[3.39,10.61]]]}
 ];
 const CH=['Premiers traits','Le poids','Les clous','Vent et ressorts'],PER=6;
 const KEY='crayon-v1';
@@ -138,20 +138,21 @@ function tone(f1,f2,d,type='sine',v=.12,at=0){if(!D.son||!actx)return;try{const 
 addEventListener('pointerdown',()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}},true);
 
 /* ---- Partie ---- */
-let scr='home',n=0,S=null,plan=[],run=false,cur=null,late=0,hint=false,seenHint=false,acc=0,last=0,endT=0,raf=0;
-const used=()=>plan.reduce((a,p)=>a+SIM.len(p),0)+late+(cur?SIM.len(cur):0);
-function rebuild(){S=SIM.build(LV[n]);late=0;cur=null;endT=0;for(const p of plan)SIM.add(S,p)}
-function open(i){n=i;plan=[];run=false;hint=seenHint=false;rebuild();go('play')}
-function launch(){if(run){run=false;rebuild()}else{cur=null;run=true;hint=false;acc=0;last=performance.now()}hud();draw()}
-function undo(){if(run||!plan.length)return;plan.pop();rebuild();hud();draw()}
-function wipe(){if(run||!plan.length)return;plan=[];rebuild();hud();draw()}
+let scr='home',n=0,S=null,old=[],run=false,cur=null,ink0=0,hint=false,seenHint=false,acc=0,last=0,endT=0,raf=0;
+/* old : traits de l'essai précédent, juste dessinés en gris. tries : ceux de l'essai en cours. */
+let tries=[];
+const used=()=>ink0+(cur?SIM.len(cur):0);
+function rebuild(){S=SIM.build(LV[n]);run=false;tries=[];ink0=0;cur=null;endT=0;hint=seenHint}
+function open(i){n=i;old=[];seenHint=false;rebuild();go('play')}
+function launch(){run=true;hint=false;acc=0;last=performance.now();hud()}
+function again(){if(!run)return;old=tries;rebuild();hud();draw()}
 function win(){
   const u=used(),st=seenHint?1:u<=PAR[n]?3:u<=MID[n]?2:1,end=n===LV.length-1;
   if(st>(D.st[n]||0)){D.st[n]=st;save()}
   [523,659,784,1047].forEach((f,i)=>tone(f,f,.3,'triangle',.14,i*.1));
   L.dialog({title:end?'Dernier niveau réussi !':'Réussi !',top:L.stars(st,48).replace('lm-stars"','lm-stars" style="justify-content:center"'),dismiss:false,
     body:`<p class="sh-center">${seenHint?'Avec un indice : 1 étoile. Réessaie sans.':st===3?'Tu as économisé ton encre.':'Utilise moins d’encre pour gagner plus d’étoiles.'}</p>`,
-    buttons:[end?['Tous les niveaux','filled',()=>go('levels')]:['Niveau suivant','filled',()=>open(n+1)],['Rejouer','tonal',()=>{hint=seenHint=false;run=false;rebuild();hud();draw()}],...(end?[]:[['Tous les niveaux','48',()=>go('levels')]])]});
+    buttons:[end?['Tous les niveaux','filled',()=>go('levels')]:['Niveau suivant','filled',()=>open(n+1)],['Rejouer','tonal',()=>{seenHint=false;old=tries;rebuild();hud();draw()}],...(end?[]:[['Tous les niveaux','48',()=>go('levels')]])]});
 }
 function loop(t){
   raf=0;if(scr!=='play')return;
@@ -160,7 +161,7 @@ function loop(t){
     while(acc>=SIM.DT){acc-=SIM.DT;SIM.step(S)}
     for(const e of S.ev)e==='spring'?tone(220,660,.18,'triangle'):tone(520,780,.25);S.ev.length=0;
     if((S.won||S.lost)&&!endT){endT=t;if(S.lost)tone(300,110,.4,'sawtooth',.07)}
-    if(endT&&t-endT>(S.won?350:800)){const w=S.won;endT=0;if(w){run=false;draw();hud();return win()}run=false;rebuild();hud();L.toast('Raté. Change ton dessin et relance.')}
+    if(endT&&t-endT>(S.won?350:800)){const w=S.won;endT=0;if(w){run=false;draw();hud();return win()}again();L.toast('Raté. Ton essai est en gris : ajuste-le.')}
   }
   last=t;draw();if(run)raf=requestAnimationFrame(loop);
 }
@@ -170,7 +171,7 @@ L.opt.onClose=()=>{last=performance.now();wake()};
 /* ---- Dessin au doigt ---- */
 let cv=null,cx=null,sc=1,ox=0,oy=0,K={};
 const toW=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left-ox)/sc,(r.height-oy-(e.clientY-r.top))/sc]};
-function pdown(e){if(cur||endT||L.busy)return;e.preventDefault();hint=false;const p=toW(e);if(used()>=MAX[n]){L.toast('Plus d’encre. Efface un trait.');return}cur=SIM.free(S,...p)?[p]:[];cur.id=e.pointerId;try{cv.setPointerCapture(e.pointerId)}catch(x){}draw()}
+function pdown(e){if(cur||endT||L.busy)return;e.preventDefault();const p=toW(e);if(used()>=MAX[n]){L.toast('Plus d’encre. Touche Recommencer.');return}cur=SIM.free(S,...p)?[p]:[];cur.id=e.pointerId;try{cv.setPointerCapture(e.pointerId)}catch(x){}draw()}
 function pmove(e){
   if(!cur||cur.id!==e.pointerId)return;
   for(const ev of (e.getCoalescedEvents&&e.getCoalescedEvents().length?e.getCoalescedEvents():[e])){
@@ -181,7 +182,7 @@ function pmove(e){
 }
 function pup(e){
   if(!cur||cur.id!==e.pointerId)return;const p=SIM.simp(cur);cur=null;
-  if(SIM.len(p)>=.25&&(!run||p.every(q=>SIM.free(S,...q)))&&SIM.add(S,p)){if(run)late+=SIM.len(p);else plan.push(p);tone(700,500,.05,'sine',.06)}
+  if(SIM.len(p)>=.25&&(!run||p.every(q=>SIM.free(S,...q)))&&SIM.add(S,p)){ink0+=SIM.len(p);tries.push(p);tone(700,500,.05,'sine',.06);if(!run)launch()}
   hud();draw();
 }
 
@@ -210,7 +211,8 @@ function draw(){
   const at=(b,f)=>{const p=b.getPosition();cx.save();cx.translate(p.x,p.y);cx.rotate(b.getAngle());f();cx.restore()};
   for(const c of S.crates)at(c,()=>{const[a,b]=c.dim;cx.fillStyle=K['tertiary-container'];cx.fillRect(-a/2,-b/2,a,b);cx.strokeStyle=K['on-tertiary-container'];cx.lineWidth=.08;cx.strokeRect(-a/2+.04,-b/2+.04,a-.08,b-.08);if(Math.min(a,b)>.8){poly([[-a/2+.1,-b/2+.1],[a/2-.1,b/2-.1]]);cx.stroke()}});
   cx.fillStyle=K['light-yellow'];star(l.s[0],l.s[1],.62,run?Math.sin(S.t*.06)*.15:0);cx.fill();
-  cx.strokeStyle=K.primary;cx.lineWidth=SIM.RT*2;for(const s of S.strokes)if(!s.gone)at(s.b,()=>{poly(s.q);cx.stroke()});
+  cx.lineWidth=SIM.RT*2;if(!run){cx.strokeStyle=K['outline-variant'];for(const p of old){poly(p);cx.stroke()}}
+  cx.strokeStyle=K.primary;for(const s of S.strokes)if(!s.gone)at(s.b,()=>{poly(s.q);cx.stroke()});
   if(cur){if(cur.length>1){poly(cur);cx.stroke()}else if(cur.length){cx.fillStyle=K.primary;cx.beginPath();cx.arc(...cur[0],SIM.RT,0,7);cx.fill()}}
   for(const p of l.p||[]){cx.fillStyle=K['on-surface'];cx.beginPath();cx.arc(...p,.24,0,7);cx.fill();cx.fillStyle=K['surface-container-low'];cx.beginPath();cx.arc(...p,.09,0,7);cx.fill()}
   at(S.ball,()=>{cx.fillStyle=K['light-red'];cx.beginPath();cx.arc(0,0,SIM.RB,0,7);cx.fill();cx.fillStyle=K['on-light'];cx.beginPath();cx.arc(-.17,.1,.09,0,7);cx.arc(.17,.1,.09,0,7);cx.fill();cx.strokeStyle=K['on-light'];cx.lineWidth=.07;cx.beginPath();cx.arc(0,-.03,.2,Math.PI+.5,-.5);cx.stroke()});
@@ -220,7 +222,7 @@ function draw(){
 /* ---- Écrans ---- */
 const ART='<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M14 96C34 92 52 84 62 66s24-24 40-20" fill="none" stroke="#3d6bff" stroke-width="9" stroke-linecap="round"/><circle cx="38" cy="66" r="15" fill="#ff5a4d"/><circle cx="33" cy="63" r="2.600" fill="#fff"/><circle cx="43" cy="63" r="2.600" fill="#fff"/><path d="M33 70q5 5 10 0" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round"/><path d="M99 8l5 11 12 1.500-9 8 2.500 12L99 34.500 88.500 40.500 91 28.500l-9-8L94 19z" fill="#ffc53d"/></svg>';
 function ink(){const e=$('ink');if(!e)return;const u=used(),st=seenHint?1:u<=PAR[n]?3:u<=MID[n]?2:1;e.style.transform=`scaleX(${Math.max(0,1-u/MAX[n])})`;if($('stars').dataset.n!=st){$('stars').dataset.n=st;$('stars').innerHTML=L.stars(st,20)}}
-function hud(){ink();const g=$('go');if(!g)return;g.textContent=run?'Arrêter':'Lancer';g.className='lm-btn lm-btn--'+(run?'tonal':'filled');$('un').disabled=$('wi').disabled=run||!plan.length;$('hi').disabled=run;wake()}
+function hud(){ink();if(!$('re'))return;$('re').disabled=!run;$('hi').disabled=run;wake()}
 function go(s){scr=s;L.close();cv=null;
   if(s==='home')app.innerHTML=L.home({name:'Crayon',text:'Dessine des objets qui tombent, roulent et poussent. Amène la bille à l’étoile.',art:ART,buttons:L.btn(Object.keys(D.st).length?'Continuer':'Jouer','filled','data-a="cont"')+L.btn('Niveaux','tonal','data-a="levels"')});
   if(s==='levels'){const m=opened(),f=first(),t=Object.values(D.st).reduce((a,b)=>a+b,0);
@@ -229,11 +231,11 @@ function go(s){scr=s;L.close();cv=null;
     app.innerHTML=`<div class="sh-screen sh-fit">${L.bar(`${n+1}. ${LV[n].n}`,'<button class="lm-ibtn" data-a="levels" aria-label="Tous les niveaux" title="Tous les niveaux">'+L.icon('back')+'</button>')}
     <div class="encre"><span class="body-small sh-soft">Encre</span><div class="sh-bar"><i id="ink"></i></div><span id="stars"></span></div>
     <p class="tip body-small sh-soft">${LV[n].t}</p><main class="jeu"><canvas id="cv" aria-label="Zone de dessin"></canvas></main>
-    <div class="acts"><button class="lm-ibtn lm-ibtn--56 lm-ibtn--tonal" id="un" data-a="undo" aria-label="Annuler le dernier trait" title="Annuler">${L.icon('undo')}</button><button class="lm-ibtn lm-ibtn--56 lm-ibtn--tonal" id="wi" data-a="wipe" aria-label="Tout effacer" title="Tout effacer">${L.icon('restart')}</button><button class="lm-ibtn lm-ibtn--56 lm-ibtn--tonal" id="hi" data-a="hint" aria-label="Indice" title="Indice">${L.icon('hint')}</button><button id="go" data-a="launch"></button></div></div>`;
+    <div class="acts"><button class="lm-ibtn lm-ibtn--56 lm-ibtn--tonal" id="hi" data-a="hint" aria-label="Indice" title="Indice">${L.icon('hint')}</button><button class="lm-btn lm-btn--filled" id="re" data-a="again">Recommencer</button></div></div>`;
     cv=$('cv');cx=cv.getContext('2d');cv.onpointerdown=pdown;cv.onpointermove=pmove;cv.onpointerup=cv.onpointercancel=pup;hud();size();theme();if(window.ResizeObserver)new ResizeObserver(size).observe(cv);
   }else scrollTo(0,0);
 }
-const ACT={cont:()=>open(first()),levels:()=>{run=false;go('levels')},home:()=>go('home'),open:b=>open(+b.dataset.i),undo,wipe,launch,
+const ACT={cont:()=>open(first()),levels:()=>{run=false;cur=null;go('levels')},home:()=>go('home'),open:b=>open(+b.dataset.i),again,
   hint:()=>{const show=()=>{hint=seenHint=true;hud();draw()};if(seenHint)return show();L.dialog({title:'Voir un indice ?',body:'<p class="sh-center">Une solution s’affiche en pointillés. Tu gagneras 1 étoile au plus.</p>',buttons:[['Voir l’indice','filled',show],['Annuler','48']]})}};
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)ACT[b.dataset.a](b)});
 document.addEventListener('visibilitychange',()=>{last=performance.now();wake()});
