@@ -232,7 +232,8 @@ const RULES=`<h2>Comment jouer</h2><p>De ${MIN} à ${MAX} joueurs. Le village do
   <h3>La nuit</h3><ul><li>Tout le monde ferme les yeux.</li><li>Le meneur appelle chaque rôle, qui ouvre les yeux et touche l'écran.</li><li>Les loups choisissent une victime.</li></ul>
   <h3>Le jour</h3><ul><li>Le rôle des éliminés est révélé.</li><li>On débat, puis on vote pour éliminer un suspect.</li></ul>
   <h3>Les rôles</h3><ul>${SP.map(k=>`<li>${ROLE[k].n} : ${ROLE[k].t}</li>`).join('')}</ul>
-  <h3>Victoire</h3><ul><li>Village : plus aucun loup.</li><li>Loups : ils sont au moins aussi nombreux que les autres.</li><li>Amoureux de camps opposés : ils restent seuls en vie.</li></ul>`;
+  <h3>Victoire</h3><ul><li>Village : plus aucun loup.</li><li>Loups : ils sont au moins aussi nombreux que les autres.</li><li>Amoureux de camps opposés : ils restent seuls en vie.</li></ul>
+  <h3>Son</h3><ul><li>La voix du téléphone mène la partie, et un son marque la fin du débat.</li><li>Rien ? Enlève le mode silencieux et monte le volume.</li></ul>`;
 function vDlg(){
   const d=S.dlg;if(!d)return '';
   if(d.t==='rules')return dlg(RULES,B('Compris','filled','close'));

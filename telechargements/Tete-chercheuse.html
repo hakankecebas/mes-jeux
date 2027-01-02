@@ -306,7 +306,7 @@ h1,h2,h3,p{margin:0}
     blue: '<rect width="32" height="32" rx="7" fill="var(--light-blue)"/><rect x="11" y="11" width="10" height="10" fill="var(--on-light)"/>'
   };
   const btn = (label, kind = '', attrs = '') => `<button class="lm-btn ${kind ? 'lm-btn--' + kind : ''}" ${attrs}>${label}</button>`;
-  /* Options de la page : { home2, items: [[libellé, action]], onOpen, onClose, onTheme } */
+  /* Options de la page : { home2, items: [[libellé, action]], onOpen, onClose, onTheme, help: règles en HTML } */
   const opt = { items: [] };
   let box = null, closed = null;
   function close() {
@@ -346,6 +346,11 @@ h1,h2,h3,p{margin:0}
       e.stopPropagation(); const o = opt.onOpen; opt.onOpen = null; settings(); opt.onOpen = o;
     });
   }
+  /* Règles du jeu (opt.help). Met la partie en pause comme les réglages. */
+  function help() {
+    if (!box && opt.onOpen) opt.onOpen();
+    dialog({ title: 'Comment jouer', body: opt.help, onClose: () => opt.onClose && opt.onClose(), buttons: [['Compris', 'filled']] });
+  }
   /* Retour au menu. Pour les petits (home2), il faut deux touches. */
   let armed = 0;
   function toast(text, ms = 2500) {
@@ -358,6 +363,7 @@ h1,h2,h3,p{margin:0}
     const b = e.target.closest('[data-lm]'); if (!b) return;
     const a = b.dataset.lm;
     if (a === 'settings') settings();
+    else if (a === 'help') help();
     else if (a === 'home') location.href = './';
     else if (a === 'home2') {
       if (Date.now() - armed < 2500) location.href = './';
@@ -371,8 +377,9 @@ h1,h2,h3,p{margin:0}
     get busy() { return !!box; },
     signal: (c, s = 24) => `<svg class="sig" style="width:${s}px;height:${s}px" viewBox="0 0 32 32" aria-hidden="true">${SIG[c]}</svg>`,
     color: n => getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim(),
-    /* Barre : left = 'home' (Tous les jeux), 'home2' (deux touches) ou du HTML ; right = HTML avant Réglages. */
-    bar: (title, left = 'home', right = '') => `<header class="lm-topbar">${left.startsWith('home') ? lmBtn('back', left === 'home2' ? 'Tous les jeux, touche deux fois' : 'Tous les jeux', left) : left}<h1>${title}</h1>${right}${lmBtn('settings', 'Réglages', 'settings')}</header>`,
+    /* Barre : left = 'home' (Tous les jeux), 'home2' (deux touches) ou du HTML ; right = HTML avant Réglages.
+       Le bouton d'aide apparaît si opt.help est rempli avant l'appel, sauf en partie pour les petits (home2). */
+    bar: (title, left = 'home', right = '') => `<header class="lm-topbar">${left.startsWith('home') ? lmBtn('back', left === 'home2' ? 'Tous les jeux, touche deux fois' : 'Tous les jeux', left) : left}<h1>${title}</h1>${right}${opt.help && left !== 'home2' ? lmBtn('help', 'Comment jouer', 'help') : ''}${lmBtn('settings', 'Réglages', 'settings')}</header>`,
     home: ({ art, name, text, buttons, extra = '' }) => `<div class="sh-screen">${window.Lumen.bar('')}<main class="sh-home"><div class="sh-logo">${art}</div><h2 class="display">${name}</h2><p class="body-large sh-soft">${text}</p><div class="sh-stack">${buttons}${btn('Tous les jeux', '48', 'data-lm="home"')}</div>${extra}</main></div>`,
     reduced: matchMedia('(prefers-reduced-motion:reduce)').matches,
     icon,
@@ -497,6 +504,7 @@ body{overflow:hidden;overscroll-behavior:none}
 <script>
 {
 const L=window.Lumen,$=id=>document.getElementById(id);
+L.opt.help=`<p>Des missiles te suivent. Vole le plus longtemps possible et ramasse les pièces.</p><h3>Piloter</h3><ul><li>Glisse ton doigt pour diriger l’avion.</li><li>Les flèches dorées montrent les pièces.</li><li>Le bouton rond lance un leurre, qui attire les missiles.</li></ul><h3>Les caisses</h3><ul><li>Orange : un leurre de plus.</li><li>Bleue : plus de vitesse pendant 4 secondes.</li></ul><h3>Les modes</h3><ul><li>Vol libre : bats ton meilleur temps.</li><li>Histoire : 20 niveaux, avec des objectifs et des étoiles.</li><li>Hangar : achète et améliore tes avions avec tes pièces.</li></ul><h3>Son</h3><p>Rien ? Enlève le mode silencieux et monte le volume.</p>`;
 /* Fichier seul : il n'y a pas d'autres jeux où revenir. */
 const APP=true;
 const {sin,cos,abs,min,max,PI,floor,random,hypot,atan2,sqrt,exp,round,pow}=Math,TAU=PI*2;
@@ -1474,7 +1482,7 @@ let shown=D.coins;
 const wallet=()=>`<span class="chip" aria-label="Pièces">${L.icon('coin')}<span id="wal">${T()?'Illimité':floor(shown)}</span></span>`;
 function topBar(){
   const to=mode==='hangar'&&from?'Carte':'Accueil',back=mode!=='home'?`<button class="lm-ibtn" data-act="home" aria-label="${to}" title="${to}">${L.icon('back')}</button><h1>${mode==='hangar'?'Hangar':'Histoire'}</h1>`:APP?'':'<button class="lm-ibtn" data-lm="home" aria-label="Tous les jeux" title="Tous les jeux">'+L.icon('back')+'</button>';
-  $('top').innerHTML=`<header class="lm-topbar">${back}<span class="gap"></span>${mode==='story'?`<span class="chip" aria-label="${starSum()} étoiles sur 60">${L.icon('star')}${starSum()} / 60</span>`:wallet()}<button class="lm-ibtn" data-lm="settings" aria-label="Réglages" title="Réglages">${L.icon('settings')}</button></header>`;
+  $('top').innerHTML=`<header class="lm-topbar">${back}<span class="gap"></span>${mode==='story'?`<span class="chip" aria-label="${starSum()} étoiles sur 60">${L.icon('star')}${starSum()} / 60</span>`:wallet()}${mode==='home'?`<button class="lm-ibtn" data-lm="help" aria-label="Comment jouer" title="Comment jouer">${L.icon('help')}</button>`:''}<button class="lm-ibtn" data-lm="settings" aria-label="Réglages" title="Réglages">${L.icon('settings')}</button></header>`;
 }
 function renderHome(){
   $('home').innerHTML=`<div class="sh-center"><h2 class="headline">Tête chercheuse</h2><p class="body sh-soft">Ramasse les pièces et sème les missiles.</p></div>`+

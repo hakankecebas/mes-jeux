@@ -61,7 +61,7 @@
     blue: '<rect width="32" height="32" rx="7" fill="var(--light-blue)"/><rect x="11" y="11" width="10" height="10" fill="var(--on-light)"/>'
   };
   const btn = (label, kind = '', attrs = '') => `<button class="lm-btn ${kind ? 'lm-btn--' + kind : ''}" ${attrs}>${label}</button>`;
-  /* Options de la page : { home2, items: [[libellé, action]], onOpen, onClose, onTheme } */
+  /* Options de la page : { home2, items: [[libellé, action]], onOpen, onClose, onTheme, help: règles en HTML } */
   const opt = { items: [] };
   let box = null, closed = null;
   function close() {
@@ -101,6 +101,11 @@
       e.stopPropagation(); const o = opt.onOpen; opt.onOpen = null; settings(); opt.onOpen = o;
     });
   }
+  /* Règles du jeu (opt.help). Met la partie en pause comme les réglages. */
+  function help() {
+    if (!box && opt.onOpen) opt.onOpen();
+    dialog({ title: 'Comment jouer', body: opt.help, onClose: () => opt.onClose && opt.onClose(), buttons: [['Compris', 'filled']] });
+  }
   /* Retour au menu. Pour les petits (home2), il faut deux touches. */
   let armed = 0;
   function toast(text, ms = 2500) {
@@ -113,6 +118,7 @@
     const b = e.target.closest('[data-lm]'); if (!b) return;
     const a = b.dataset.lm;
     if (a === 'settings') settings();
+    else if (a === 'help') help();
     else if (a === 'home') location.href = './';
     else if (a === 'home2') {
       if (Date.now() - armed < 2500) location.href = './';
@@ -126,8 +132,9 @@
     get busy() { return !!box; },
     signal: (c, s = 24) => `<svg class="sig" style="width:${s}px;height:${s}px" viewBox="0 0 32 32" aria-hidden="true">${SIG[c]}</svg>`,
     color: n => getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim(),
-    /* Barre : left = 'home' (Tous les jeux), 'home2' (deux touches) ou du HTML ; right = HTML avant Réglages. */
-    bar: (title, left = 'home', right = '') => `<header class="lm-topbar">${left.startsWith('home') ? lmBtn('back', left === 'home2' ? 'Tous les jeux, touche deux fois' : 'Tous les jeux', left) : left}<h1>${title}</h1>${right}${lmBtn('settings', 'Réglages', 'settings')}</header>`,
+    /* Barre : left = 'home' (Tous les jeux), 'home2' (deux touches) ou du HTML ; right = HTML avant Réglages.
+       Le bouton d'aide apparaît si opt.help est rempli avant l'appel, sauf en partie pour les petits (home2). */
+    bar: (title, left = 'home', right = '') => `<header class="lm-topbar">${left.startsWith('home') ? lmBtn('back', left === 'home2' ? 'Tous les jeux, touche deux fois' : 'Tous les jeux', left) : left}<h1>${title}</h1>${right}${opt.help && left !== 'home2' ? lmBtn('help', 'Comment jouer', 'help') : ''}${lmBtn('settings', 'Réglages', 'settings')}</header>`,
     home: ({ art, name, text, buttons, extra = '' }) => `<div class="sh-screen">${window.Lumen.bar('')}<main class="sh-home"><div class="sh-logo">${art}</div><h2 class="display">${name}</h2><p class="body-large sh-soft">${text}</p><div class="sh-stack">${buttons}${btn('Tous les jeux', '48', 'data-lm="home"')}</div>${extra}</main></div>`,
     reduced: matchMedia('(prefers-reduced-motion:reduce)').matches,
     icon,

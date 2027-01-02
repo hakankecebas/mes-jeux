@@ -121,6 +121,7 @@ body{overflow:hidden;overscroll-behavior:none}
 <script>
 {
 const L=window.Lumen,$=id=>document.getElementById(id);
+L.opt.help=`<p>Des missiles te suivent. Vole le plus longtemps possible et ramasse les pièces.</p><h3>Piloter</h3><ul><li>Glisse ton doigt pour diriger l’avion.</li><li>Les flèches dorées montrent les pièces.</li><li>Le bouton rond lance un leurre, qui attire les missiles.</li></ul><h3>Les caisses</h3><ul><li>Orange : un leurre de plus.</li><li>Bleue : plus de vitesse pendant 4 secondes.</li></ul><h3>Les modes</h3><ul><li>Vol libre : bats ton meilleur temps.</li><li>Histoire : 20 niveaux, avec des objectifs et des étoiles.</li><li>Hangar : achète et améliore tes avions avec tes pièces.</li></ul><h3>Son</h3><p>Rien ? Enlève le mode silencieux et monte le volume.</p>`;
 /* Dans l'application Android, il n'y a pas d'autres jeux où revenir. */
 const APP=location.protocol==='file:'||location.hostname==='appassets.androidplatform.net';
 const {sin,cos,abs,min,max,PI,floor,random,hypot,atan2,sqrt,exp,round,pow}=Math,TAU=PI*2;
@@ -1098,7 +1099,7 @@ let shown=D.coins;
 const wallet=()=>`<span class="chip" aria-label="Pièces">${L.icon('coin')}<span id="wal">${T()?'Illimité':floor(shown)}</span></span>`;
 function topBar(){
   const to=mode==='hangar'&&from?'Carte':'Accueil',back=mode!=='home'?`<button class="lm-ibtn" data-act="home" aria-label="${to}" title="${to}">${L.icon('back')}</button><h1>${mode==='hangar'?'Hangar':'Histoire'}</h1>`:APP?'':'<button class="lm-ibtn" data-lm="home" aria-label="Tous les jeux" title="Tous les jeux">'+L.icon('back')+'</button>';
-  $('top').innerHTML=`<header class="lm-topbar">${back}<span class="gap"></span>${mode==='story'?`<span class="chip" aria-label="${starSum()} étoiles sur 60">${L.icon('star')}${starSum()} / 60</span>`:wallet()}<button class="lm-ibtn" data-lm="settings" aria-label="Réglages" title="Réglages">${L.icon('settings')}</button></header>`;
+  $('top').innerHTML=`<header class="lm-topbar">${back}<span class="gap"></span>${mode==='story'?`<span class="chip" aria-label="${starSum()} étoiles sur 60">${L.icon('star')}${starSum()} / 60</span>`:wallet()}${mode==='home'?`<button class="lm-ibtn" data-lm="help" aria-label="Comment jouer" title="Comment jouer">${L.icon('help')}</button>`:''}<button class="lm-ibtn" data-lm="settings" aria-label="Réglages" title="Réglages">${L.icon('settings')}</button></header>`;
 }
 function renderHome(){
   $('home').innerHTML=`<div class="sh-center"><h2 class="headline">Tête chercheuse</h2><p class="body sh-soft">Ramasse les pièces et sème les missiles.</p></div>`+

@@ -48,6 +48,7 @@
 <script>
 {
 const L=window.Lumen;
+L.opt.help=`<p>Remplis la grille avec les chiffres de 1 à 9. Chaque chiffre apparaît une seule fois par ligne, par colonne et par carré de 9 cases.</p><h3>Jouer</h3><ul><li>Touche une case, puis un chiffre.</li><li>Le petit nombre sur chaque touche dit combien il en reste à placer.</li><li>Un chiffre barré est faux : il compte comme une erreur.</li></ul><h3>T’aider</h3><ul><li>Notes : écris de petits chiffres pour réfléchir.</li><li>Indice : remplit une case. Tu en as trois par grille.</li><li>Annuler : revient un coup en arrière.</li></ul><p>Ta grille est gardée si tu quittes.</p>`;
 document.getElementById('bar').innerHTML=L.bar('Sudoku','home','<button class="lm-ibtn" id="new" aria-label="Nouvelle grille" title="Nouvelle grille">'+L.icon('restart')+'</button>');
 document.getElementById('undo').innerHTML=L.icon('undo');document.getElementById('hi').innerHTML=L.icon('hint');document.getElementById('hi').style.display='flex';
 const $=id=>document.getElementById(id);

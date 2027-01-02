@@ -29,8 +29,9 @@ Toute tâche qui crée ou modifie une interface (jeu, écran, menu, bouton, icô
 
 1. Un fichier `nom.html` à la racine, avec dans `<head>` les trois feuilles de style `lumen/` puis `lumen/lumen.js`.
 2. Un retour nommé « Tous les jeux », dans l'interface du jeu : `data-lm="home"`, ou `data-lm="home2"` pendant une partie pour les petits (deux touches). Pas de bouton ajouté par-dessus le jeu en bas : il ne répondait pas toujours sur iPhone.
-3. Une carte dans `index.html`, dans la bonne partie : « Jeux de société », ou « Autres jeux » puis « Pour les grands » ou « Pour les enfants ».
-4. Le fichier dans la liste `FILES` de `sw.js`, et dans `README.md`.
+3. Des règles courtes dans `Lumen.opt.help`, rempli avant le premier `Lumen.bar` ou `Lumen.home` : le bouton « Comment jouer » apparaît tout seul.
+4. Une carte dans `index.html`, dans la bonne partie : « Jeux de société », ou « Autres jeux » puis « Pour les grands » ou « Pour les enfants ».
+5. Le fichier dans la liste `FILES` de `sw.js`, et dans `README.md`.
 
 Chaque jeu est une vraie page. Ne l'ouvre pas dans une `iframe`.
 

@@ -39,6 +39,7 @@
 <script>
 {
 const L=window.Lumen;
+L.opt.help=`<h3>Les taupes</h3><ul><li>Tu as 30 secondes.</li><li>Une taupe vaut 1 point, une taupe dorée 5 points.</li><li>Un hérisson te coûte 3 points : ne le touche pas.</li><li>Enchaîne sans rater : points doublés dès 5 taupes, triplés dès 10.</li></ul><h3>L’éclair</h3><ul><li>Touche l’écran pour commencer, puis attends.</li><li>Dès qu’il devient vert, touche le plus vite possible.</li><li>Trop tôt, l’essai est à refaire. Ton score est la moyenne de 5 essais.</li></ul><h3>Son</h3><p>Rien ? Enlève le mode silencieux et monte le volume.</p>`;
 const $=id=>document.getElementById(id);
 const KS='taupe-records';
 let rec={mole:0,flash:0};try{rec=Object.assign(rec,JSON.parse(localStorage.getItem(KS))||{})}catch(e){}

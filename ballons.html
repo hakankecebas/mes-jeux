@@ -19,6 +19,7 @@
 <script>
 {
 const L=window.Lumen;
+L.opt.help=`<p>Touche les ballons pour les éclater. Une voix dit leur couleur.</p><p>Pour les parents :</p><ul><li>On ne peut pas perdre, et il n’y a pas de chrono.</li><li>Tous les 10 ballons, un arc-en-ciel apparaît.</li><li>Pour quitter une partie, touche deux fois la flèche en haut.</li><li>Le son se coupe dans les réglages.</li></ul><h3>Son</h3><p>Rien ? Enlève le mode silencieux et monte le volume.</p>`;
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 const NAMES=[['rouge','red'],['bleu','blue'],['jaune','yellow'],['vert','green'],['orange','orange'],['violet','violet']];
 let COLS=[],T={};

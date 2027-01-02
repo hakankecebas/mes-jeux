@@ -166,7 +166,8 @@ function vEnd(){
 }
 const RULES=`<h2>Comment jouer</h2><h3>Les rôles</h3><ul><li>Maître : il connaît le mot et se dévoile. Il répond par oui, non ou je ne sais pas.</li><li>Insider : il connaît aussi le mot, en secret. Il aide le groupe sans se faire repérer.</li><li>Joueurs : ils ne connaissent pas le mot.</li></ul>
   <h3>Une manche</h3><ul><li>Tout le monde pose des questions fermées au Maître.</li><li>Mot pas trouvé à temps : tout le monde perd.</li><li>Mot trouvé : le débat dure le temps qu'il a fallu pour le trouver.</li><li>Premier vote : celui qui a trouvé est-il l'Insider ?</li><li>Si non, second vote parmi les autres.</li></ul>
-  <h3>Points</h3><ul><li>Insider démasqué : +1 pour tous les autres.</li><li>Insider pas démasqué : +2 pour lui.</li></ul>`;
+  <h3>Points</h3><ul><li>Insider démasqué : +1 pour tous les autres.</li><li>Insider pas démasqué : +2 pour lui.</li></ul>
+  <h3>Son</h3><ul><li>Un bip sonne à 10 secondes de la fin, puis un son grave à la fin.</li><li>Rien ? Enlève le mode silencieux et monte le volume.</li></ul>`;
 function vDlg(){
   const d=S.dlg;if(!d)return '';
   if(d.t==='rules')return dlg(RULES,B('Compris','filled','close'));

@@ -19,6 +19,7 @@
 <script>
 {
 const L=window.Lumen;
+L.opt.help=`<p>Gribouille saute tout seul. Guide-le de nuage en nuage, le plus haut possible.</p><ul><li>Garde le doigt à gauche ou à droite de l’écran pour te déplacer.</li><li>Sors d’un côté : tu reviens de l’autre.</li><li>Certains nuages bougent, d’autres se cassent dès que tu les touches.</li><li>Un ressort te propulse très haut.</li><li>Si tu tombes, c’est fini.</li></ul><h3>Son</h3><p>Rien ? Enlève le mode silencieux et monte le volume.</p>`;
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
 const W=400;let H=700,scale=1,dpr=1;

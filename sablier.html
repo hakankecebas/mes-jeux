@@ -148,7 +148,8 @@ function vEnd(){
   ${scores()}${B('Rejouer','filled','start')}${B('Modifier la partie','tonal','setup')}${L.btn('Tous les jeux','48','data-lm="home"')}</main>`;
 }
 const RULES=`<h2>Comment jouer</h2><p>Dès 4 joueurs, en 2 ou 3 équipes.</p><h3>Un tour</h3><ul><li>Un joueur prend le téléphone et fait deviner un maximum de mots à son équipe.</li><li>Trouvé : 1 point, mot suivant.</li><li>Trop dur, ou règle oubliée : passe. Le mot reviendra.</li><li>Au bout du temps, à l'équipe suivante.</li></ul>
-  <h3>Trois manches, mêmes mots</h3><ul>${ROUNDS.map(r=>`<li>${r[0]} : ${r[1]}</li>`).join('')}</ul><p>Une manche finit quand tous les mots sont trouvés. Le plus de points gagne.</p>`;
+  <h3>Trois manches, mêmes mots</h3><ul>${ROUNDS.map(r=>`<li>${r[0]} : ${r[1]}</li>`).join('')}</ul><p>Une manche finit quand tous les mots sont trouvés. Le plus de points gagne.</p>
+  <h3>Son</h3><ul><li>Un bip sonne à 5 secondes de la fin, puis un son grave à la fin.</li><li>Rien ? Enlève le mode silencieux et monte le volume.</li></ul>`;
 function vDlg(){
   const d=S.dlg;if(!d)return '';
   if(d.t==='rules')return dlg(RULES,B('Compris','filled','close'));
