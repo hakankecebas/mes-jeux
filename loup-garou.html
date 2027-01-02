@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="">
+<title>Loup-garou</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Loup-garou">
+<link rel="stylesheet" href="lumen/tokens.css"><link rel="stylesheet" href="lumen/bundle.css"><link rel="stylesheet" href="lumen/shell.css">
+<script src="lumen/lumen.js"></script>
+<style>
+.intro{align-items:center;gap:var(--space-4)}.intro .sh-logo{width:80px;height:80px}.intro .sh-logo svg{width:60px;height:60px}
+.num{min-width:32px;text-align:center}
+.nuit{min-height:100dvh;background:var(--surface);color:var(--on-surface)}
+.dort{flex:1;display:grid;place-content:center;justify-items:center;gap:var(--space-4);text-align:center}
+.dort svg{width:128px;height:128px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+{
+const KEY='loup-garou-v1',MIN=5,MAX=18;
+const L=window.Lumen;
+const app=document.getElementById('app');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+let S,actx=null,lock=null,timer=null;
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}};
+function beep(f,d){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.25,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.start();o.stop(actx.currentTime+d)}catch(e){}}
+function unlockAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}}
+async function wake(on){try{if(on&&!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}if(!on&&lock)await lock.release()}catch(e){}}
+function stopTimer(){if(timer){clearInterval(timer);timer=null}}
+const sig=(c,s)=>L.signal(c,s);
+const B=(t,k,a,x='')=>L.btn(t,k,`data-act="${a}" ${x}`);
+const ib=(n,l,a)=>L.iconButton(n,l,a);
+const gbar=t=>L.bar(t,ib('close','Quitter la partie','quit'),ib('help','Comment jouer','rules'));
+const chip=(t,on,act,k)=>`<button class="lm-btn lm-btn--48 lm-btn--${on?'tonal':'outlined'}" data-act="${act}" data-k="${k}" aria-pressed="${on}">${t}</button>`;
+const chips=h=>`<div class="sh-chips">${h}</div>`;
+const sec=(t,h)=>`<section class="sh-section"><h2 class="title">${t}</h2>${h}</section>`;
+const dlg=(h,x='')=>`<div class="sh-scrim lm-scrim" data-act="close"><div class="lm-dialog" role="dialog" aria-modal="true">${h}${x}</div></div>`;
+const ask=(t,p,yes,act,no,noAct='close')=>dlg(`<h2>${t}</h2>${p?`<p class="sh-center">${p}</p>`:''}${B(yes,'filled',act)}${B(no,'48',noAct)}`);
+let lastScr='',lastDlg='';
+function paint(v,cls='',wrap=''){
+  const d=S.dlg?S.dlg.t:'',h=vDlg();
+  app.innerHTML=`<div ${wrap}><div class="sh-screen ${cls} ${lastScr===S.scr?'sh-still':''}">${v}</div>${lastDlg===d?h.replace('class="sh-scrim','style="animation:none" class="sh-scrim'):h}</div>`;
+  lastScr=S.scr;lastDlg=d;
+}
+function go(scr){S.scr=scr;S.dlg=null;save();render();scrollTo(0,0)}
+/* Pendant la nuit, a = appel du rôle, z = quand il se rendort. */
+const ROLE={
+ loup:{n:'Loup-garou',c:'red',t:'Chaque nuit, choisis une victime avec les autres loups. Le jour, fais-toi passer pour un villageois.',a:'Loups-garous, ouvrez les yeux. Mettez-vous d\'accord en silence, puis touchez votre victime.',z:'Loups-garous, fermez les yeux.'},
+ villageois:{n:'Villageois',c:'blue',t:'Tu n\'as pas de pouvoir. Observe, débats et vote bien.'},
+ voyante:{n:'Voyante',c:'yellow',t:'Chaque nuit, découvre le rôle d\'un joueur.',a:'Voyante, ouvre les yeux. Touche le joueur que tu veux démasquer.',z:'Voyante, ferme les yeux.'},
+ sorciere:{n:'Sorcière',c:'yellow',t:'Tu as deux potions, une seule fois chacune : sauver la victime des loups, ou tuer un joueur.',a:'Sorcière, ouvre les yeux. Veux-tu utiliser une potion ?',z:'Sorcière, ferme les yeux.'},
+ chasseur:{n:'Chasseur',c:'yellow',t:'Si tu meurs, tu élimines un autre joueur avec toi.'},
+ cupidon:{n:'Cupidon',c:'yellow',t:'La première nuit, désigne deux amoureux. Si l\'un meurt, l\'autre aussi.',a:'Cupidon, ouvre les yeux. Touche deux amoureux.',z:'Cupidon, ferme les yeux.'},
+ petite:{n:'Petite fille',c:'yellow',t:'Pendant le tour des loups, tu peux entrouvrir les yeux. Ne te fais pas prendre.'},
+ garde:{n:'Garde',c:'yellow',t:'Chaque nuit, protège un joueur des loups. Jamais le même deux nuits de suite.',a:'Garde, ouvre les yeux. Touche le joueur que tu protèges cette nuit.',z:'Garde, ferme les yeux.'}
+};
+const SP=['voyante','sorciere','chasseur','cupidon','petite','garde'];
+const TIMES=[2,3,5];
+const defW=n=>n<7?1:n<12?2:n<16?3:4;
+const defS=n=>SP.slice(0,n<6?1:n<8?2:n<9?3:n<10?4:n<11?5:6);
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify({players:S.players,w:S.w,sp:S.sp,voice:S.voice,min:S.min,g:S.g,scr:S.scr,at:Date.now()}))}catch(e){}}
+function fresh(d){const p=Array.isArray(d.players)?d.players:[];return {scr:'setup',dlg:null,focus:false,players:p,w:d.w||defW(p.length),sp:(d.sp||defS(p.length)).filter(k=>SP.includes(k)),voice:d.voice!==false,min:d.min||3,g:null}}
+function why(){
+  const n=S.players.length,k=MIN-n;
+  if(k>0)return `Encore ${k} joueur${k>1?'s':''} pour jouer`;
+  if(S.w*2>=n)return 'Il y a trop de loups pour ce groupe.';
+  if(S.w+S.sp.length>n)return 'Il y a plus de rôles que de joueurs.';
+  return '';
+}
+
+/* ---- Voix du meneur ---- */
+const synth=window.speechSynthesis;
+let utter=null,job=0,wait=null;
+const frVoice=()=>{try{return synth.getVoices().find(v=>/^fr/i.test(v.lang))}catch(e){return null}};
+function hush(){job++;clearTimeout(wait);try{synth&&synth.cancel()}catch(e){}}
+/* Lit le texte puis appelle then. Un délai de secours évite de rester bloqué si la voix ne répond pas. */
+function say(text,then,pauseMs=1500){
+  hush();if(!S.voice)return;
+  const id=job;let done=false;
+  const next=()=>{if(done||id!==job)return;done=true;clearTimeout(wait);if(!then)return;
+    const run=()=>{if(id!==job)return;if(S.dlg||L.busy||document.hidden)wait=setTimeout(run,500);else then()};wait=setTimeout(run,pauseMs)};
+  wait=setTimeout(next,2500+text.length*110);
+  try{utter=new SpeechSynthesisUtterance(text);utter.lang='fr-FR';const v=frVoice();if(v)utter.voice=v;utter.rate=.95;utter.onend=next;synth.speak(utter)}catch(e){}
+}
+
+/* ---- Règles ---- */
+const name=i=>S.players[i],role=i=>ROLE[S.g.roles[i]],is=(i,r)=>S.g.roles[i]===r;
+const alive=()=>S.g.roles.map((r,i)=>i).filter(i=>S.g.alive[i]);
+const has=r=>alive().some(i=>is(i,r));
+const inLove=i=>S.g.love&&S.g.love.includes(i);
+function startGame(){
+  const n=S.players.length,roles=shuffle([...Array(S.w).fill('loup'),...S.sp,...Array(n-S.w-S.sp.length).fill('villageois')]);
+  S.g={roles,alive:roles.map(()=>true),idx:0,seen:false,night:0,steps:[],step:0,ph:'',sel:[],victim:null,saved:false,guard:null,last:null,love:null,life:true,poison:true,dead:[],hunt:[],day:false,win:null,left:0,endAt:0};
+}
+function startNight(){
+  const g=S.g;g.night++;g.victim=null;g.saved=false;g.last=g.guard;g.guard=null;g.dead=[];g.day=false;
+  g.steps=['sleep',...(g.night===1&&has('cupidon')?['cupidon']:[]),...['garde','voyante','loup','sorciere'].filter(has)];
+  g.step=0;wake(true);enterStep();
+}
+function enterStep(){
+  const g=S.g,k=g.steps[g.step];g.sel=[];
+  if(!k)return dawn();
+  if(k==='sleep'){g.ph='close';go('night');say(closeText(),nextStep,2500)}
+  else{g.ph='open';go('night');say(ROLE[k].a)}
+}
+const closeText=()=>{const k=S.g.steps[S.g.step];return k==='sleep'?'La nuit tombe. Tout le monde ferme les yeux.':ROLE[k].z};
+function nextStep(){S.g.step++;enterStep()}
+function closeEyes(){S.g.ph='close';go('night');say(closeText(),nextStep,2500)}
+const need=()=>S.g.steps[S.g.step]==='cupidon'?2:1;
+const canPick=i=>{const g=S.g,k=g.steps[g.step];return g.alive[i]&&(k==='loup'?!is(i,'loup'):k==='voyante'?!is(i,'voyante'):k==='garde'?i!==g.last:k==='sorciere'?!is(i,'sorciere'):true)};
+function toggle(i){const g=S.g;g.sel=g.sel.includes(i)?g.sel.filter(x=>x!==i):need()===1?[i]:[...g.sel,i].slice(-2);save();render()}
+function confirmStep(){
+  const g=S.g,k=g.steps[g.step],i=g.sel[0];
+  if(k!=='sorciere'&&g.sel.length<need())return;
+  if(k==='cupidon')g.love=[...g.sel];
+  if(k==='garde')g.guard=i;
+  if(k==='loup')g.victim=i;
+  if(k==='voyante'){g.ph='show';return go('night')}
+  if(k==='sorciere'){if(g.saved)g.life=false;if(i!==undefined){g.poison=false;g.poisoned=i}}
+  closeEyes();
+}
+function die(i,love=false){
+  const g=S.g;if(!g.alive[i])return;
+  g.alive[i]=false;g.dead.push({i,love});if(is(i,'chasseur'))g.hunt.push(i);
+  if(inLove(i))die(g.love.find(x=>x!==i),true);
+}
+function dawn(){
+  const g=S.g;g.dead=[];
+  if(g.victim!==null&&!g.saved&&g.guard!==g.victim)die(g.victim);
+  if(g.poisoned!==undefined){die(g.poisoned);delete g.poisoned}
+  wake(false);
+  if(g.night===1&&g.love){g.idx=0;g.seen=false;go('lovers');say('Le village se réveille. Ouvrez les yeux, et faites passer le téléphone.')}
+  else{go('news');say('Le village se réveille. Ouvrez les yeux. '+newsText())}
+}
+const newsText=()=>{const g=S.g;return g.dead.length?'Le village a perdu '+g.dead.map(d=>`${name(d.i)}, ${role(d.i).n}`).join(', puis ')+'.':'Personne n\'est mort cette nuit.'};
+/* Après chaque mort : tir du Chasseur, puis victoire, puis suite du jour ou nuit. */
+function after(){
+  const g=S.g;
+  if(g.hunt.length&&alive().length){g.sel=[];return go('hunt')}
+  const w=winner();if(w){g.win=w;wake(false);return go('end')}
+  if(g.day)return go('dusk');
+  g.day=true;g.left=S.min*60000;g.endAt=0;go('debate');startDebate();
+}
+function winner(){
+  const a=alive(),g=S.g,w=a.filter(i=>is(i,'loup')).length;
+  if(!a.length)return 'none';
+  const mixed=g.love&&g.love.every(i=>g.alive[i])&&g.love.filter(i=>is(i,'loup')).length===1;
+  if(mixed)return a.length===2?'love':null;
+  if(!w)return 'village';
+  return w>=a.length-w?'loup':null;
+}
+function startDebate(){const g=S.g;g.endAt=Date.now()+g.left;wake(true);stopTimer();timer=setInterval(tick,250);tick()}
+function tick(){
+  if(S.scr!=='debate')return stopTimer();
+  const g=S.g,rem=g.endAt-Date.now(),c=document.getElementById('clock'),b=document.getElementById('bar');
+  g.left=Math.max(0,rem);if(c)c.textContent=fmt(rem);if(b)b.style.width=Math.max(0,rem/(S.min*60000)*100)+'%';
+  if(rem<=0){stopTimer();beep(330,.8);say('Le débat est terminé. Il faut voter.')}
+}
+
+/* ---- Écrans ---- */
+const ART='<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="52" r="46" fill="#ffe9a8"/><circle cx="36" cy="28" r="6" fill="#f2d27c"/><circle cx="84" cy="22" r="4" fill="#f2d27c"/><path d="M26 22l22 20h24l22-20 2 42-14 24-22 22-22-22-14-24z" fill="#2c3350"/><path d="M33 36l9 9-7 10zM87 36l-9 9 7 10z" fill="#8a93b8"/><path d="M36 64l17 5-4 7q-9 0-13-12zM84 64l-17 5 4 7q9 0 13-12z" fill="#ffc53d"/><path d="M60 78l14 12-14 20-14-20z" fill="#8a93b8"/><path d="M53 87h14l-7 9z" fill="#141829"/></svg>';
+const NIGHT=()=>'data-theme="dark" class="nuit"';
+const holdCard=b=>`<div class="sh-hold" data-hold role="button" tabindex="0" aria-label="Maintenir pour regarder"><div class="f">${L.icon('lock',48)}<span class="body">Garde le doigt appuyé pour regarder</span></div><div class="b">${b}</div></div>`;
+const roleCard=i=>holdCard(`${sig(role(i).c,48)}<strong>${role(i).n}</strong><span class="body">${role(i).t}</span>`);
+const grid=(act,ok,multi)=>`<div class="sh-grid">${S.players.map((p,i)=>ok(i)?`<button class="lm-btn lm-btn--${!multi||S.g.sel.includes(i)?'tonal':'outlined'} sh-pick" data-act="${act}" data-i="${i}" ${multi?`aria-pressed="${S.g.sel.includes(i)}"`:''}>${multi&&S.g.sel.includes(i)?L.icon('check'):''}${esc(p)}</button>`:'').join('')}</div>`;
+const step=(l,c,v,act)=>`<li class="sh-item">${sig(c)}<span class="sh-grow label-large">${l}</span>${act?`<button class="lm-ibtn lm-ibtn--tonal" data-act="dec" aria-label="Moins de loups">${L.icon('minus')}</button>`:''}<b class="stat num">${v}</b>${act?`<button class="lm-ibtn lm-ibtn--tonal" data-act="inc" aria-label="Plus de loups">${L.icon('plus')}</button>`:''}</li>`;
+function vSetup(){
+  const n=S.players.length,w=why();
+  return `${L.bar('Loup-garou','home',ib('help','Comment jouer','rules'))}
+  <main class="sh-stack"><div class="sh-row intro"><div class="sh-logo">${ART}</div><p class="body-large sh-soft">La nuit, les loups attaquent. Le jour, le village vote. Le téléphone mène la partie.</p></div>
+  ${sec(`Joueurs · ${n}`,`${n?`<ul class="sh-list">${S.players.map((p,i)=>`<li class="sh-item"><span class="sh-grow label-large">${esc(p)}</span><button class="lm-ibtn" data-act="del" data-i="${i}" aria-label="Retirer ${esc(p)}">${L.icon('close')}</button></li>`).join('')}</ul>`:''}${n<MAX?`<form id="add" class="sh-row"><input class="sh-field" id="name" placeholder="Prénom" maxlength="16" autocomplete="off" enterkeyhint="done" aria-label="Prénom du joueur">${L.btn('Ajouter','tonal','type="submit"')}</form>`:`<p class="body-small sh-soft">${MAX} joueurs au plus.</p>`}`)}
+  ${sec('Camps',`<ul class="sh-list">${step('Loups-garous','red',S.w,1)}${step('Rôles spéciaux','yellow',S.sp.length)}${step('Villageois','blue',Math.max(0,n-S.w-S.sp.length))}</ul>`)}
+  ${sec('Rôles spéciaux',`${chips(SP.map(k=>chip(ROLE[k].n,S.sp.includes(k),'sp',k)).join(''))}`)}
+  ${sec('Meneur',`${chips(chip('Le téléphone',S.voice,'voice',1)+chip('Un joueur',!S.voice,'voice',0))}<p class="body sh-soft">${S.voice?'Le téléphone parle et tout le monde joue. Monte le volume et coupe le mode silencieux.':'Une personne hors jeu tient le téléphone et lit les textes à voix haute. Ne l\'ajoute pas aux joueurs.'}</p>${S.voice?B('Tester la voix','48','test'):''}`)}
+  ${sec('Temps de débat',chips(TIMES.map(t=>chip(`${t} min`,S.min===t,'min',t)).join('')))}
+  <div class="sh-section">${w?`<p class="body sh-soft sh-center" role="status">${w}</p>`:''}${B('Jouer','filled','start',w?'disabled':'')}${L.btn('Tous les jeux','48','data-lm="home"')}</div></main>`;
+}
+const vPass=(t,card,last)=>{const g=S.g,i=g.idx,n=S.players.length;return `${gbar(t)}<main class="sh-stack"><p class="body-small sh-soft">Joueur ${i+1} sur ${n}</p><h2 class="headline">Passe le téléphone à ${esc(name(i))}</h2><p class="body sh-soft">Les autres, regardez ailleurs.</p>${card}
+  ${B(i+1<n?'Joueur suivant':last,'filled','next',`id="nx" ${g.seen?'':'disabled'}`)}</main>`};
+const vDeal=()=>vPass('Distribution',roleCard(S.g.idx),'Terminer');
+function vLovers(){
+  const i=S.g.idx,o=inLove(i)?S.g.love.find(x=>x!==i):null;
+  return vPass('Les amoureux',holdCard(o!==null?`${L.icon('star',48)}<strong>Tu aimes ${esc(name(o))}</strong><span class="body">Si l'un de vous meurt, l'autre aussi. De camps opposés, survivez tous les deux pour gagner.</span>`:`<strong>Pas amoureux</strong><span class="body">Garde l'air mystérieux.</span>`),'Voir les nouvelles');
+}
+function vDusk(){
+  return `${gbar(`Nuit ${S.g.night+1}`)}<main class="sh-stack"><div class="sh-result"><div class="sh-logo">${ART}</div><h2 class="headline">La nuit va tomber</h2><p class="body">${S.voice?'Pose le téléphone au milieu, écran vers le haut. Fermez les yeux et écoutez.':'Meneur, prends le téléphone et lis chaque texte à voix haute.'}</p></div>
+  ${S.voice?'<p class="body sh-soft">Quand ton rôle est appelé, ouvre les yeux et touche l\'écran sans bruit.</p>':''}${B('Commencer la nuit','filled','night')}</main>`;
+}
+function vNight(){
+  const g=S.g,k=g.steps[g.step],bar=gbar(`Nuit ${g.night}`);
+  if(g.ph==='close')return `${bar}<main class="sh-stack dort">${ART}<h2 class="headline">${closeText()}</h2>${S.voice?'':B('Suite','filled','suite')}</main>`;
+  if(g.ph==='show'){const i=g.sel[0];return `${bar}<main class="sh-stack"><div class="sh-result">${sig(role(i).c,56)}<span class="body-large">${esc(name(i))} est</span><h2 class="headline">${role(i).n}</h2></div>${B("J'ai vu",'filled','shut')}</main>`}
+  const top=`${bar}<main class="sh-stack"><div class="sh-row mast">${sig(ROLE[k].c,32)}<h2 class="title">${k==='loup'?'Loups-garous':ROLE[k].n}</h2></div><p class="body-large sh-soft">${ROLE[k].a}</p>`;
+  if(k==='sorciere'){
+    const v=g.victim;
+    return `${top}${g.life?`<div class="lm-card sh-stack"><p class="body-large">Victime des loups : <b>${esc(name(v))}</b></p>${L.btn(`${g.saved?L.icon('check'):''}Sauver`,g.saved?'tonal':'outlined',`data-act="save" aria-pressed="${g.saved}"`)}</div>`:'<p class="body sh-soft">Potion de vie déjà utilisée.</p>'}
+    ${g.poison?`<h3 class="label-large">Empoisonner un joueur</h3>${grid('sel',canPick,true)}`:'<p class="body sh-soft">Potion de mort déjà utilisée.</p>'}${B(g.saved||g.sel.length?'Valider':'Ne rien faire','filled','confirm')}</main>`;
+  }
+  return `${top}${grid('sel',canPick,true)}${B('Valider','filled','confirm',g.sel.length<need()?'disabled':'')}</main>`;
+}
+function vNews(){
+  const g=S.g,t=g.day?'Verdict':`Matin ${g.night}`;
+  return `${gbar(t)}<main class="sh-stack">${g.dead.length?`<h2 class="headline">${g.dead.length>1?'Ils quittent':'Un joueur quitte'} la partie</h2>${g.dead.map(d=>`<div class="sh-result">${sig(role(d.i).c,56)}<h2 class="headline">${esc(name(d.i))}</h2><span class="body-large">${role(d.i).n}${d.love?' · par amour':''}</span></div>`).join('')}<p class="body sh-soft">Les éliminés ne parlent plus et gardent les yeux ouverts la nuit s'ils veulent.</p>`:`<div class="sh-result"><h2 class="headline">Personne n'est mort</h2><p class="body">Une nuit calme. Ou quelqu'un a été sauvé.</p></div>`}${B('Continuer','filled','after')}</main>`;
+}
+function vHunt(){
+  return `${gbar('Chasseur')}<main class="sh-stack"><div class="sh-row">${sig('yellow',32)}<h2 class="headline">${esc(name(S.g.hunt[0]))}, dernier tir</h2></div><p class="body sh-soft">Tu étais le Chasseur. Désigne le joueur que tu emportes.</p>${grid('sel',i=>S.g.alive[i],true)}${B('Tirer','filled','shoot',S.g.sel.length?'':'disabled')}</main>`;
+}
+function vDebate(){
+  const g=S.g,a=alive(),dead=g.roles.map((r,i)=>i).filter(i=>!g.alive[i]);
+  return `${gbar(`Jour ${g.night}`)}<main class="sh-stack"><h2 class="headline">Qui sont les loups ?</h2><div class="sh-clock" id="clock">${fmt(g.left)}</div><div class="sh-bar"><i id="bar"></i></div>${B('Voter','filled','tovote')}
+  <h3 class="label-large">En vie · ${a.length}</h3><ul class="sh-list">${a.map(i=>`<li class="sh-item"><span class="sh-grow label-large">${esc(name(i))}</span>${L.btn('Son rôle','48',`data-act="peek" data-i="${i}" aria-label="Revoir le rôle de ${esc(name(i))}"`)}</li>`).join('')}</ul>
+  ${dead.length?`<p class="body-small sh-soft">Éliminés : ${dead.map(i=>`${esc(name(i))} (${role(i).n})`).join(' · ')}</p>`:''}</main>`;
+}
+function vVote(){
+  return `${gbar('Vote')}<main class="sh-stack"><h2 class="headline">Qui le village élimine-t-il ?</h2><p class="body sh-soft">À trois, pointez tous un joueur du doigt. Touchez le plus désigné.</p>${grid('pick',i=>S.g.alive[i])}<p class="body-small sh-soft">En cas d'égalité, personne n'est éliminé.</p>${B('Égalité','outlined','tie')}${B('Retour au débat','48','back')}</main>`;
+}
+function vEnd(){
+  const g=S.g,W={village:['Le village gagne !','blue','Tous les loups sont éliminés.'],loup:['Les loups gagnent !','red','Le village ne peut plus leur résister.'],love:['Les amoureux gagnent !','yellow',"Ils ont survécu à tout le monde."],none:['Aucun survivant','yellow','Le village est désert.']}[g.win];
+  return `${L.bar('Résultats',ib('back','Joueurs et rôles','setup'))}<main class="sh-stack"><div class="sh-result">${sig(W[1],56)}<h2 class="headline">${W[0]}</h2><p class="body">${W[2]}</p></div>
+  <table class="sh-table"><thead><tr><th>Joueur</th><th>Rôle</th><th>Fin</th></tr></thead><tbody>${S.players.map((p,i)=>`<tr><td>${esc(p)}</td><td>${sig(role(i).c,16)}${role(i).n}</td><td>${g.alive[i]?'En vie':'Éliminé'}</td></tr>`).join('')}</tbody></table>
+  ${g.love?`<p class="body-small sh-soft">Amoureux : ${g.love.map(i=>esc(name(i))).join(' et ')}</p>`:''}${B('Rejouer','filled','start')}${B('Modifier la partie','tonal','setup')}${L.btn('Tous les jeux','48','data-lm="home"')}</main>`;
+}
+const RULES=`<h2>Comment jouer</h2><p>De ${MIN} à ${MAX} joueurs. Le village doit éliminer les loups avant qu'il soit trop tard.</p>
+  <h3>La nuit</h3><ul><li>Tout le monde ferme les yeux.</li><li>Le meneur appelle chaque rôle, qui ouvre les yeux et touche l'écran.</li><li>Les loups choisissent une victime.</li></ul>
+  <h3>Le jour</h3><ul><li>Le rôle des éliminés est révélé.</li><li>On débat, puis on vote pour éliminer un suspect.</li></ul>
+  <h3>Les rôles</h3><ul>${SP.map(k=>`<li>${ROLE[k].n} : ${ROLE[k].t}</li>`).join('')}</ul>
+  <h3>Victoire</h3><ul><li>Village : plus aucun loup.</li><li>Loups : ils sont au moins aussi nombreux que les autres.</li><li>Amoureux de camps opposés : ils restent seuls en vie.</li></ul>`;
+function vDlg(){
+  const d=S.dlg;if(!d)return '';
+  if(d.t==='rules')return dlg(RULES,B('Compris','filled','close'));
+  if(d.t==='peek')return dlg(`<h2>Rôle de ${esc(name(d.i))}</h2><p class="sh-center">Les autres, regardez ailleurs.</p>${roleCard(d.i)}`,B('Fermer','48','close'));
+  if(d.t==='elim')return ask(`Éliminer ${esc(name(d.i))} ?`,'Son rôle sera révélé.','Éliminer','elim','Annuler');
+  if(d.t==='resume')return ask('Reprendre la partie ?','Une partie est en cours.','Reprendre','doresume','Nouvelle partie','drop');
+  return ask('Quitter la partie ?','Les rôles seront perdus.','Quitter','doquit','Continuer');
+}
+function render(){
+  paint(({setup:vSetup,deal:vDeal,lovers:vLovers,dusk:vDusk,night:vNight,news:vNews,hunt:vHunt,debate:vDebate,vote:vVote,end:vEnd}[S.scr])(),'',S.scr==='night'||S.scr==='dusk'?NIGHT():'');
+  if(S.focus){const e=document.getElementById('name');e&&e.focus();S.focus=false}
+  if(S.scr==='debate'&&timer)tick();
+}
+const open=(t,i)=>{S.dlg={t,i};render()};
+const set=(k,v)=>{S[k]=v;save();render()};
+const roster=()=>{const n=S.players.length;S.w=defW(n);S.sp=defS(n);save()};
+const ACT={
+  del:b=>{S.players.splice(+b.dataset.i,1);roster();render()},
+  inc:()=>set('w',Math.min(6,S.w+1)),dec:()=>set('w',Math.max(1,S.w-1)),
+  sp:b=>{const k=b.dataset.k;set('sp',SP.filter(x=>x===k?!S.sp.includes(k):S.sp.includes(x)))},
+  voice:b=>{hush();set('voice',b.dataset.k==='1')},min:b=>set('min',+b.dataset.k),
+  test:()=>{if(!synth)return L.toast('Pas de voix ici. Choisis « Un joueur ».');if(synth.getVoices().length&&!frVoice())L.toast('Aucune voix française sur ce téléphone.');say('Bonsoir. Je serai votre meneur cette nuit.')},
+  start:()=>{unlockAudio();if(why())return go('setup');startGame();go('deal')},
+  next:()=>{const g=S.g;if(!g.seen)return;g.idx++;g.seen=false;if(g.idx<S.players.length)return go(S.scr);if(S.scr==='deal')go('dusk');else{go('news');say(newsText())}},
+  night:()=>{unlockAudio();startNight()},suite:nextStep,sel:b=>toggle(+b.dataset.i),save:()=>{S.g.saved=!S.g.saved;save();render()},
+  confirm:confirmStep,shut:closeEyes,after:()=>{hush();after()},
+  shoot:()=>{const g=S.g;if(!g.sel.length)return;g.hunt.shift();g.dead=[];die(g.sel[0]);go('news')},
+  tovote:()=>{hush();stopTimer();go('vote')},back:()=>{go('debate');if(S.g.left>0)startDebate()},
+  pick:b=>open('elim',+b.dataset.i),elim:()=>{const i=S.dlg.i;S.g.dead=[];die(i);go('news')},
+  tie:()=>go('dusk'),peek:b=>open('peek',+b.dataset.i),
+  setup:()=>{S.g=null;go('setup')},rules:()=>open('rules'),quit:()=>open('quit'),
+  doquit:()=>{hush();stopTimer();wake(false);S.g=null;go('setup')},
+  close:()=>{if(S.dlg&&S.dlg.t==='resume')return;S.dlg=null;render()},
+  drop:()=>{S.dlg=null;save();render()},
+  doresume:()=>{const d=S.dlg;S.g=d.g;unlockAudio();go(d.scr);if(d.scr==='debate'&&S.g.left>0)startDebate();if(d.scr==='night'){wake(true);if(S.g.ph==='close')say(closeText(),nextStep,2500);else if(S.g.ph==='open')say(ROLE[S.g.steps[S.g.step]].a)}}
+};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.classList.contains('sh-scrim')&&e.target!==b)return;ACT[b.dataset.act](b)});
+app.addEventListener('submit',e=>{
+  e.preventDefault();const v=document.getElementById('name').value.trim().slice(0,16);
+  if(v&&S.players.includes(v))L.toast('Ce prénom est déjà pris.');
+  else if(v&&S.players.length<MAX){S.players.push(v);roster()}
+  S.focus=true;render();
+});
+let held=null;
+const on=el=>{held=el;el.classList.add('on')};
+const off=()=>{if(!held)return;held.classList.remove('on');held=null;if((S.scr==='deal'||S.scr==='lovers')&&!S.dlg&&S.g){S.g.seen=true;const n=document.getElementById('nx');n&&(n.disabled=false)}};
+app.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-hold]');if(h){e.preventDefault();on(h)}});
+for(const t of ['pointerup','pointercancel'])addEventListener(t,off);
+app.addEventListener('pointerout',e=>{if(held&&!held.contains(e.relatedTarget))off()});
+app.addEventListener('contextmenu',e=>{if(e.target.closest('[data-hold]'))e.preventDefault()});
+app.addEventListener('keydown',e=>{const h=e.target.closest&&e.target.closest('[data-hold]');if(h&&(e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();on(h)}});
+app.addEventListener('keyup',e=>{if(held&&(e.key===' '||e.key==='Enter'))off()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S.g)save()}else if(S.scr==='night'||S.scr==='debate')wake(true)});
+addEventListener('pagehide',hush);
+const d=load();S=fresh(d);
+if(d.g&&d.scr&&!['setup','end'].includes(d.scr)&&Date.now()-d.at<432e5)S.dlg={t:'resume',g:d.g,scr:d.scr};
+render();
+}
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>

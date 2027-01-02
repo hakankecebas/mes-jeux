@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="">
+<title>Sablier</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sablier">
+<link rel="stylesheet" href="lumen/tokens.css"><link rel="stylesheet" href="lumen/bundle.css"><link rel="stylesheet" href="lumen/shell.css">
+<script src="lumen/lumen.js"></script>
+<script src="mots.js"></script>
+<style>
+.intro{align-items:center;gap:var(--space-4)}.intro .sh-logo{width:80px;height:80px}.intro .sh-logo svg{width:60px;height:60px}
+.mot{flex:1;min-height:120px;display:grid;place-content:center;justify-items:center;gap:var(--space-2);text-align:center;border-radius:var(--radius-lg);padding:var(--space-4);background:var(--primary-container);color:var(--on-primary-container)}
+.mot strong{font:600 36px/44px var(--font-sans);overflow-wrap:anywhere}
+.jeu{flex:1;min-height:0}.jeu>*{flex:none}.jeu .mot{flex:1}
+.sh-table td:not(:first-child),.sh-table th:not(:first-child){text-align:center}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+{
+const KEY='sablier-v1';
+const L=window.Lumen;
+const app=document.getElementById('app');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+let S,actx=null,lock=null,timer=null;
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}};
+function beep(f,d){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.25,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.start();o.stop(actx.currentTime+d)}catch(e){}}
+function unlockAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}}
+async function wake(on){try{if(on&&!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}if(!on&&lock)await lock.release()}catch(e){}}
+function stopTimer(){if(timer){clearInterval(timer);timer=null}}
+const sig=(c,s)=>L.signal(c,s);
+const B=(t,k,a,x='')=>L.btn(t,k,`data-act="${a}" ${x}`);
+const ib=(n,l,a)=>L.iconButton(n,l,a);
+const gbar=t=>L.bar(t,ib('close','Quitter la partie','quit'),ib('help','Comment jouer','rules'));
+const chip=(t,on,act,k)=>`<button class="lm-btn lm-btn--48 lm-btn--${on?'tonal':'outlined'}" data-act="${act}" data-k="${k}" aria-pressed="${on}">${t}</button>`;
+const chips=h=>`<div class="sh-chips">${h}</div>`;
+const sec=(t,h)=>`<section class="sh-section"><h2 class="title">${t}</h2>${h}</section>`;
+const dlg=(h,x='')=>`<div class="sh-scrim lm-scrim" data-act="close"><div class="lm-dialog" role="dialog" aria-modal="true">${h}${x}</div></div>`;
+const ask=(t,p,yes,act,no,noAct='close')=>dlg(`<h2>${t}</h2>${p?`<p class="sh-center">${p}</p>`:''}${B(yes,'filled',act)}${B(no,'48',noAct)}`);
+let lastScr='',lastDlg='';
+function paint(v,cls='',wrap=''){
+  const d=S.dlg?S.dlg.t:'',h=vDlg();
+  app.innerHTML=`<div ${wrap}><div class="sh-screen ${cls} ${lastScr===S.scr?'sh-still':''}">${v}</div>${lastDlg===d?h.replace('class="sh-scrim','style="animation:none" class="sh-scrim'):h}</div>`;
+  lastScr=S.scr;lastDlg=d;
+}
+function go(scr){S.scr=scr;S.dlg=null;save();render();scrollTo(0,0)}
+const C={...window.MOTS,celebrites:['Célébrités','Zinédine_Zidane Kylian_Mbappé Lionel_Messi Cristiano_Ronaldo Michael_Jordan Usain_Bolt Mohamed_Ali Teddy_Riner Tony_Parker Rafael_Nadal Michael_Jackson Beyoncé Rihanna Madonna Elvis_Presley Céline_Dion Édith_Piaf Johnny_Hallyday Stromae Aya_Nakamura Omar_Sy Jamel_Debbouze Louis_de_Funès Jean_Dujardin Gad_Elmaleh Jackie_Chan Bruce_Lee Charlie_Chaplin Marilyn_Monroe Leonardo_DiCaprio Will_Smith Dwayne_Johnson Brad_Pitt Walt_Disney Steven_Spielberg Coco_Chanel Gustave_Eiffel Neil_Armstrong Thomas_Pesquet Vincent_van_Gogh']};
+const P={},CAT={};
+for(const k in C){P[k]={n:C[k][0],w:[...new Set(C[k][1].split(' '))].map(x=>x.replace(/_/g,' '))};P[k].w.forEach(w=>CAT[w]=CAT[w]||k)}
+const TEAMS=[['Rouges','red'],['Bleus','blue'],['Jaunes','yellow']];
+const ROUNDS=[
+ ['Décris','Parle autant que tu veux. Interdit : le mot, sa famille ou sa traduction.'],
+ ['Un seul mot','Dis un seul mot pour faire deviner. Ton équipe a droit à une seule réponse, sinon passe.'],
+ ['Mime','Gestes et bruitages seulement. Une seule réponse par mot, sinon passe.']];
+const SECS=[30,45,60],COUNTS=[20,30,40];
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify({teams:S.teams,sec:S.sec,count:S.count,cats:S.cats,used:S.used,g:S.g,scr:S.scr,at:Date.now()}))}catch(e){}}
+function fresh(d){return {scr:'setup',dlg:null,teams:d.teams||2,sec:d.sec||45,count:d.count||30,cats:(d.cats||Object.keys(P)).filter(k=>P[k]),used:d.used||[],g:null}}
+const pool=()=>[...new Set(S.cats.flatMap(k=>P[k].w))];
+function why(){const n=pool().length;return !n?'Choisis au moins une catégorie.':n<S.count?`Il faut ${S.count} mots : ajoute une catégorie.`:''}
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const got=()=>S.g.turn.log.filter(x=>x.ok).length;
+
+function startGame(){
+  const all=pool();let av=all.filter(w=>!S.used.includes(w));
+  if(av.length<S.count){S.used=S.used.filter(w=>!all.includes(w));av=all}
+  const deck=shuffle(av).slice(0,S.count);S.used.push(...deck);
+  S.g={deck,left:[...deck],round:0,team:rnd(S.teams),n:S.teams,sec:S.sec,pts:Array.from({length:S.teams},()=>[0,0,0]),turn:null};
+}
+/* Un tour : q = mots à faire deviner, log = mots vus (corrigeables à la fin). */
+function startTurn(){const g=S.g;g.turn={q:shuffle([...g.left]),log:[],left:g.sec*1000,endAt:0,warned:false};unlockAudio();wake(true);go('play');resume()}
+const remaining=()=>{const t=S.g.turn;return t.endAt?t.endAt-Date.now():t.left};
+function pause(){const t=S.scr==='play'&&S.g.turn;if(!t||!t.endAt)return;t.left=Math.max(1,remaining());t.endAt=0;stopTimer()}
+function resume(){const t=S.scr==='play'&&S.g&&S.g.turn;if(!t||t.endAt||S.dlg||document.hidden)return;t.endAt=Date.now()+t.left;stopTimer();timer=setInterval(tick,200);tick()}
+function tick(){
+  if(S.scr!=='play')return stopTimer();
+  const t=S.g.turn,rem=remaining(),c=document.getElementById('clock'),b=document.getElementById('bar');
+  if(c)c.textContent=fmt(rem);if(b)b.style.width=Math.max(0,rem/(S.g.sec*1000)*100)+'%';
+  if(rem<=5000&&rem>0&&!t.warned){t.warned=true;beep(660,.2)}
+  if(rem<=0){beep(330,.8);try{navigator.vibrate&&navigator.vibrate(400)}catch(e){}endTurn()}
+}
+function log(w,ok){const l=S.g.turn.log,x=l.find(y=>y.w===w);if(x)x.ok=ok;else l.push({w,ok})}
+function endTurn(){const t=S.g.turn;stopTimer();if(t.q.length)log(t.q[0],false);t.endAt=0;wake(false);go('recap')}
+let lastTap=0;
+function answer(ok){
+  if(Date.now()-lastTap<350)return;lastTap=Date.now();
+  const t=S.g.turn,w=t.q.shift();log(w,ok);
+  if(ok)beep(880,.12);else{t.q.push(w);if(t.q.length===1)L.toast("C'est le dernier mot.")}
+  if(!t.q.length)return endTurn();
+  render();tick();
+}
+function validate(){
+  const g=S.g,ok=g.turn.log.filter(x=>x.ok).map(x=>x.w);
+  g.pts[g.team][g.round]+=ok.length;g.left=g.left.filter(w=>!ok.includes(w));g.turn=null;g.team=(g.team+1)%g.n;
+  if(g.left.length)return go('ready');
+  if(g.round===2)return go('end');
+  g.round++;g.left=[...g.deck];go('round');
+}
+
+const ART='<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M34 22h52v12c0 14-16 18-16 26s16 12 16 26v12H34V86c0-14 16-18 16-26S34 48 34 34z" fill="#fff4e0"/><path d="M41 38h38c-2 9-14 13-16 20h-6c-2-7-14-11-16-20z" fill="#ffb52e"/><path d="M58 56h4v26h-4z" fill="#ffb52e"/><path d="M40 94c0-10 12-16 20-16s20 6 20 16z" fill="#ffb52e"/><rect x="26" y="12" width="68" height="13" rx="6.500" fill="#ff6b4a"/><rect x="26" y="95" width="68" height="13" rx="6.500" fill="#ff6b4a"/></svg>';
+const team=(i,s=32)=>`${sig(TEAMS[i][1],s)}`;
+const scores=()=>{const g=S.g,rows=g.pts.map((p,i)=>({p,i})).sort((a,b)=>sum(b.p)-sum(a.p));
+  return `<table class="sh-table"><thead><tr><th>Équipe</th><th>Décris</th><th>Un mot</th><th>Mime</th><th>Total</th></tr></thead><tbody>${rows.map(({p,i})=>`<tr><td>${team(i,16)}${TEAMS[i][0]}</td>${p.map((x,r)=>`<td>${r<=g.round?x:'–'}</td>`).join('')}<td><b>${sum(p)}</b></td></tr>`).join('')}</tbody></table>`};
+function vSetup(){
+  const w=why();
+  return `${L.bar('Sablier','home',ib('help','Comment jouer','rules'))}
+  <main class="sh-stack"><div class="sh-row intro"><div class="sh-logo">${ART}</div><p class="body-large sh-soft">Les mêmes mots, trois manches : décrire, dire un seul mot, puis mimer.</p></div>
+  ${sec('Équipes',`${chips([2,3].map(n=>chip(`${n} équipes`,S.teams===n,'teams',n)).join(''))}<div class="sh-row">${TEAMS.slice(0,S.teams).map(t=>`<div class="lm-stat">${sig(t[1],24)}<small>${t[0]}</small></div>`).join('')}</div>`)}
+  ${sec('Temps par tour',chips(SECS.map(t=>chip(`${t} s`,S.sec===t,'sec',t)).join('')))}
+  ${sec('Nombre de mots',chips(COUNTS.map(t=>chip(`${t} mots`,S.count===t,'count',t)).join('')))}
+  ${sec('Catégories',chips(Object.keys(P).map(k=>chip(P[k].n,S.cats.includes(k),'cat',k)).join('')))}
+  <div class="sh-section">${w?`<p class="body sh-soft sh-center" role="status">${w}</p>`:''}${B('Jouer','filled','start',w?'disabled':'')}${L.btn('Tous les jeux','48','data-lm="home"')}</div></main>`;
+}
+function vRound(){
+  const g=S.g,r=ROUNDS[g.round];
+  return `${gbar(`Manche ${g.round+1} sur 3`)}<main class="sh-stack"><div class="sh-result"><h2 class="headline">${r[0]}</h2><p class="body-large">${r[1]}</p></div>
+  <p class="body sh-soft">${g.round?'On remet tous les mots en jeu. Ce sont les mêmes : souvenez-vous.':`${g.deck.length} mots à faire deviner. Les mêmes reviendront aux trois manches.`}</p>${g.round?scores():''}${B('Continuer','filled','toready')}</main>`;
+}
+function vReady(){
+  const g=S.g,n=g.left.length;
+  return `${gbar(ROUNDS[g.round][0])}<main class="sh-stack"><div class="sh-result">${team(g.team,56)}<h2 class="headline">${TEAMS[g.team][0]}, à vous</h2><p class="body">Un joueur prend le téléphone et fait deviner. Changez à chaque tour.</p></div>
+  <p class="body sh-soft">${ROUNDS[g.round][1]}</p>
+  <div class="sh-row"><div class="lm-stat"><small>Mots restants</small><b>${n}</b></div><div class="lm-stat"><small>Temps</small><b>${g.sec} s</b></div></div>
+  ${B('Lancer le sablier','filled','turn')}${scores()}</main>`;
+}
+function vPlay(){
+  const g=S.g,w=g.turn.q[0];
+  return `${gbar(ROUNDS[g.round][0])}<main class="sh-stack jeu"><div class="sh-clock" id="clock">${fmt(remaining())}</div><div class="sh-bar"><i id="bar"></i></div>
+  <div class="mot" aria-live="polite"><span class="body">${P[CAT[w]].n}</span><strong>${esc(w)}</strong></div>
+  <p class="body-small sh-soft sh-center">${got()} trouvé${got()>1?'s':''} ce tour</p>${B('Trouvé','filled','ok')}${B('Passer','tonal','pass')}</main>`;
+}
+function vRecap(){
+  const g=S.g,l=g.turn.log,n=got();
+  return `${gbar('Fin du tour')}<main class="sh-stack"><div class="sh-result">${team(g.team,56)}<h2 class="headline">${TEAMS[g.team][0]} : ${n} mot${n>1?'s':''}</h2></div>
+  <p class="body sh-soft">Une erreur ? Touche le bouton du mot pour le corriger.</p>
+  <ul class="sh-list">${l.map((x,i)=>`<li class="sh-item"><span class="sh-grow label-large">${esc(x.w)}</span><button class="lm-btn lm-btn--48 lm-btn--${x.ok?'tonal':'outlined'}" data-act="fix" data-i="${i}" aria-pressed="${x.ok}" aria-label="${esc(x.w)} : ${x.ok?'trouvé':'raté'}">${x.ok?L.icon('check'):''}${x.ok?'Trouvé':'Raté'}</button></li>`).join('')}</ul>${B('Valider','filled','valid')}</main>`;
+}
+function vEnd(){
+  const g=S.g,t=g.pts.map(sum),m=Math.max(...t),win=t.map((x,i)=>x===m?i:-1).filter(i=>i>=0);
+  return `${L.bar('Résultats',ib('back','Réglages de la partie','setup'))}<main class="sh-stack"><div class="sh-result"><div class="sh-row">${win.map(i=>team(i,56)).join('')}</div><h2 class="headline">${win.length>1?'Égalité':`Les ${TEAMS[win[0]][0]} gagnent !`}</h2><p class="body">${m} mots trouvés</p></div>
+  ${scores()}${B('Rejouer','filled','start')}${B('Modifier la partie','tonal','setup')}${L.btn('Tous les jeux','48','data-lm="home"')}</main>`;
+}
+const RULES=`<h2>Comment jouer</h2><p>Dès 4 joueurs, en 2 ou 3 équipes.</p><h3>Un tour</h3><ul><li>Un joueur prend le téléphone et fait deviner un maximum de mots à son équipe.</li><li>Trouvé : 1 point, mot suivant.</li><li>Trop dur, ou règle oubliée : passe. Le mot reviendra.</li><li>Au bout du temps, à l'équipe suivante.</li></ul>
+  <h3>Trois manches, mêmes mots</h3><ul>${ROUNDS.map(r=>`<li>${r[0]} : ${r[1]}</li>`).join('')}</ul><p>Une manche finit quand tous les mots sont trouvés. Le plus de points gagne.</p>`;
+function vDlg(){
+  const d=S.dlg;if(!d)return '';
+  if(d.t==='rules')return dlg(RULES,B('Compris','filled','close'));
+  if(d.t==='pause')return dlg('<h2>Pause</h2><p class="sh-center">Le sablier est arrêté.</p>',B('Reprendre','filled','close'));
+  if(d.t==='resume')return ask('Reprendre la partie ?',`Manche ${d.g.round+1} sur 3.`,'Reprendre','doresume','Nouvelle partie','drop');
+  return ask('Quitter la partie ?','Les points seront perdus.','Quitter','doquit','Continuer');
+}
+function render(){paint(({setup:vSetup,round:vRound,ready:vReady,play:vPlay,recap:vRecap,end:vEnd}[S.scr])(),S.scr==='play'?'sh-fit':'')}
+const open=t=>{pause();S.dlg={t};render()};
+const set=(k,v)=>{S[k]=v;save();render()};
+const ACT={
+  teams:b=>set('teams',+b.dataset.k),sec:b=>set('sec',+b.dataset.k),count:b=>set('count',+b.dataset.k),
+  cat:b=>{const k=b.dataset.k;set('cats',S.cats.includes(k)?S.cats.filter(x=>x!==k):[...S.cats,k])},
+  start:()=>{if(!why()){startGame();go('round')}else go('setup')},
+  toready:()=>go('ready'),turn:startTurn,ok:()=>answer(true),pass:()=>answer(false),valid:validate,
+  fix:b=>{const x=S.g.turn.log[+b.dataset.i];x.ok=!x.ok;save();render()},
+  setup:()=>{S.g=null;go('setup')},rules:()=>open('rules'),quit:()=>open('quit'),
+  doquit:()=>{stopTimer();wake(false);S.g=null;go('setup')},
+  close:()=>{if(S.dlg&&S.dlg.t==='resume')return;S.dlg=null;render();resume()},
+  drop:()=>{S.dlg=null;save();render()},
+  doresume:()=>{const d=S.dlg;S.g=d.g;if(d.scr==='play'){S.scr='play';S.g.turn.endAt=0;endTurn()}else go(d.scr)}
+};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.classList.contains('sh-scrim')&&e.target!==b)return;ACT[b.dataset.act](b)});
+L.opt.onOpen=pause;L.opt.onClose=resume;
+document.addEventListener('visibilitychange',()=>{if(S.scr==='play'){if(document.hidden){pause();if(!S.dlg)S.dlg={t:'pause'};save();render()}else wake(true)}});
+const d=load();S=fresh(d);
+if(d.g&&d.scr&&!['setup','end'].includes(d.scr)&&Date.now()-d.at<432e5)S.dlg={t:'resume',g:d.g,scr:d.scr};
+render();
+}
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
